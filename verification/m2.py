@@ -1,5 +1,6 @@
 """Free-air small-signal impedance, exp(+jωt), RMS terminal voltage reference."""
 import math
+import re
 from pathlib import Path
 import sys
 
@@ -23,6 +24,54 @@ def number(value, minimum=None):
     if minimum is not None and value < minimum:
         raise ValueError("Value below minimum")
     return value
+
+
+def parse_zma(text, expected_hz, *, max_gap_hz=1.0):
+    """Convert Hz, ohms, degrees under REFERENCE. Require the declared native bins."""
+    if number(max_gap_hz) <= 0:
+        raise ValueError("Expected positive maximum spacing")
+    expected = [number(f) for f in expected_hz]
+    if len(expected) < 2 or expected[0] <= 0 or any(
+            a >= b for a, b in zip(expected, expected[1:])):
+        raise ValueError("Invalid declared grid")
+    trace = []
+    for line_number, line in enumerate(text.splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith(("*", ";")):
+            continue
+        fields = line.split()
+        if len(fields) != 3 or any(not re.fullmatch(
+                r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?", token)
+                for token in fields):
+            raise ValueError(f"Line {line_number}: expected three decimal columns")
+        hz, magnitude, degrees = map(float, fields)
+        if not all(map(math.isfinite, (hz, magnitude, degrees))) or min(hz, magnitude) <= 0:
+            raise ValueError(f"Line {line_number}: invalid frequency, magnitude or phase")
+        if trace:
+            previous = trace[-1][0]
+            if hz <= previous:
+                raise ValueError(f"Line {line_number}: frequencies must increase")
+            if hz - previous > max_gap_hz:
+                raise ValueError(f"Grid gap between {previous} and {hz} Hz")
+        index = len(trace)
+        if index >= len(expected) or hz != expected[index]:
+            raise ValueError(f"Line {line_number}: grid gap or unexpected bin at {hz} Hz")
+        angle = math.radians(degrees)
+        trace.append([hz, magnitude * math.cos(angle), magnitude * math.sin(angle)])
+    if len(trace) != len(expected):
+        raise ValueError(f"Incomplete grid: missing bins from {expected[len(trace)]} Hz")
+    return trace
+
+
+def zma_config(driver, sample, path, expected_hz, *, max_gap_hz=1.0):
+    """Build a manifest-ready comparison using the original file's frequency values."""
+    if sample["reference"] != REFERENCE or sample["unit"] != "ohm":
+        raise ValueError("Incompatible ZMA phase reference or impedance unit")
+    raw = Path(path).read_bytes()
+    trace = parse_zma(raw.decode("utf-8-sig"), expected_hz, max_gap_hz=max_gap_hz)
+    return dict(driver=driver, grid_hz=[row[0] for row in trace],
+                held_out=dict(sample, trace=trace, zma_sha256=m1.digest(raw),
+                              max_gap_hz=max_gap_hz))
 
 
 def quantity(name, entry):

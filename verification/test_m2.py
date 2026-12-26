@@ -8,6 +8,45 @@ import m1
 import m2
 
 
+class ZmaTests(unittest.TestCase):
+    def test_comments_and_phase(self):
+        text = "  * header\r\n; Hz ohm deg\n\n20 2 0\n  ; note\n20.5 2e0 +60\n21 2 -60"
+        rows = m2.parse_zma(text, [20, 20.5, 21])
+        self.assertEqual(rows[0], [20, 2, 0])
+        for row, sign in zip(rows[1:], (1, -1)):
+            self.assertAlmostEqual(row[1], 1)
+            self.assertAlmostEqual(row[2], sign * math.sqrt(3))
+
+    def test_gaps(self):
+        text = "20 4 0\n21 4 0"
+        for grid in ([19, 20, 21], [20, 20.5, 21], [20, 21, 22]):
+            with self.assertRaisesRegex(ValueError, "gap|Incomplete"):
+                m2.parse_zma(text, grid)
+        with self.assertRaisesRegex(ValueError, "Grid gap"):
+            m2.parse_zma(text, [20, 21], max_gap_hz=0.5)
+
+    def test_invalid_rows(self):
+        for row in ("21 4", "21 4 0 1", "21 4 nan", "21 1e999 0", "21 0 0",
+                    "21 -4 0", "20 4 0", "19 4 0", "21 4 0 ; note", "21 4 inf"):
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                m2.parse_zma("20 4 0\n" + row, [20, 21])
+
+    def test_native_prediction(self):
+        driver = dict(m2.fixture()["driver"], kind="nominal", sample_id=None)
+        sample = dict(driver, kind="measured", source="synthetic test", sample_id="B",
+                      unit="ohm", reference=m2.REFERENCE)
+        grid = [20, 20.25, 20.9]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "sample.zma"
+            path.write_bytes(b"\xef\xbb\xbf* test\n20 6 0\n20.25 6 10\n20.9 6 -10")
+            config = m2.zma_config(driver, sample, path, grid)
+            self.assertEqual(config["held_out"]["zma_sha256"], m1.digest(path.read_bytes()))
+            rows = m2.solve(config, [])["rows"]
+            self.assertEqual([row["hz"] for row in rows], grid)
+            self.assertEqual(rows[1]["predicted"], m2.impedance(m2.import_driver(driver)["si"], 20.25))
+            self.assertLess(rows[2]["measured"].imag, 0)
+
+
 class DriverTests(unittest.TestCase):
     def setUp(self):
         self.config = m2.fixture()

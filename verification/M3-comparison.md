@@ -174,3 +174,25 @@ All ten layouts pass the modeled opening and clearance checks conditionally. The
 All levels and differences are dB at 33 Hz, 1 m full space, with 10 V RMS per driver and 4 mm peak excursion ceilings. Differences use unrounded predictions. At 33 Hz every fixed-length case reached the voltage ceiling. Every fixed-area case was cone-limited. The 6.5 inch 40 L and 8 inch 60 L originals were also cone-limited. This comparison uses the original direct-feed predictions as the baseline.
 
 The full 401-bin sweep passed all original numerical gates. Across the fifteen runs, the largest normalized complex changes were 7.14e-4, 1.79e-4 and 4.46e-5 for successive section doublings from 32 to 256. The largest independent RK4 step-doubling difference was 3.98e-10 and the largest cascade versus RK4 difference was 1.49e-5. A separate pointwise pressure and flow balance test for the 25 L, 8 inch fixed-length case required 4096 sections to meet 1e-4 relative tolerance near nulls. The 256-section results use the original peak-normalized convergence criterion. M2 holdout and hardware acceptance remain pending.
+
+## Folded 1.6 m plenum-fed lines
+
+Run `python verification/m3_folded.py` offline. The manifest and raw complex traces under `runs/m3-folded` cover each straight fixed-length plenum and its folded equivalent. The [fold geometry](../designs/reference-monitor-01/m3-folded.json) keeps the original chamber, inlet and outlet areas, taper and 1.6 m centerline. Driver limits remain 10 V RMS per driver and 4 mm one-way peak stroke. The rear-facing outlet retains the same ideal pressure boundary.
+
+Three horizontal legs run back, forward and back again. Two vertical-plane semicircles have 115 mm center radius. The first and last legs are each 369.14 mm and the middle leg is 139.14 mm. Each arc is 361.28 mm. The first inlet is shifted toward the top of the plenum with a 20 mm edge margin. The width is constant and height tapers linearly with distance along the path. Integrating the area separately over all five segments and adding the chamber gives the original net air volume. The symmetric annular cross section preserves volume per centerline length. The duct walls are outside the air budget.
+
+The fit screen checks the throat, return radii, parallel-run gaps, forward return against the plenum and rear return against the outlet plane. It reserves 18 mm walls and 10 mm free spacing. The smallest additional margin is 13.2 mm at the forward return in the 8 inch 60 L layout. All five pass conditionally. The bounding envelope includes the duct walls but excludes supports, external outlet clearance and any outer cover. Basket clearance is still exactly the assumed 20 mm. Desk fit, structural support and manufacturing tolerances need verification.
+
+| Pair | Air | Straight W × H × D, mm | Folded W × H × D, mm | Straight 33 Hz SPL | Folded 33 Hz SPL | Change |
+|---|---:|---|---|---:|---:|---:|
+| 6.5 | 25 L | 251 × 446 × 1728 | 251 × 577 × 727 | 87.098 | 87.120 | +0.022 |
+| 6.5 | 40 L | 251 × 446 × 1728 | 251 × 628 × 727 | 91.651 | 91.720 | +0.069 |
+| 8 | 25 L | 291 × 526 × 1748 | 291 × 551 × 747 | 86.211 | 86.215 | +0.004 |
+| 8 | 40 L | 291 × 526 × 1748 | 291 × 595 × 747 | 90.430 | 90.464 | +0.033 |
+| 8 | 60 L | 291 × 526 × 1748 | 291 × 653 × 747 | 94.130 | 94.174 | +0.044 |
+
+All levels and changes are dB at 1 m full space. The voltage ceiling is active at 33 Hz in all ten cases. The extra digits show numerical differences only. The depth reduction is 1,001 mm in every case, with 25–182 mm of added height.
+
+The lossless bend approximation assumes uniform pressure across each section and angular flow proportional to inverse radius. For width w, local height h and center radius R, integrating that velocity profile gives inertance per centerline length ρ/[wR ln((R+h/2)/(R−h/2))]. Compliance per length remains wh/(ρc²). With the curvature correction disabled, the five-piece path agrees with the straight duct in the independent split test. The compact source model omits bend losses, scattering, transverse modes, position-dependent radiation and changes in throat loading. The small predicted differences do not establish a hardware gain.
+
+All 401 bins passed the original convergence gates. The folded cascade uses nominal 32, 64, 128 and 256 sections apportioned by segment length and rounded up. Across the ten runs the largest normalized complex change from 128 to 256 was 4.46e-5. The independent RK4 512 to 1024 change was at most 3.98e-10 and the final cascade versus RK4 difference was at most 1.49e-5. M2 holdout and hardware acceptance remain pending.

@@ -26,7 +26,7 @@ def fixture(litres=40):
                 radiator_compliance_m_N=0.001, radiator_loss_N_s_m=2,
                 line_length_m=1.6, entrance_m=0, plenum_m3=0,
                 inlet_m2=0.035*scale, outlet_m2=0.015*scale,
-                sections=[32, 64, 128, 256], reference_steps=512)
+                sections=[32, 64, 128, 256], reference_steps=512, bends=[])
 
 
 def dependencies():
@@ -56,6 +56,17 @@ def validate(config):
                 raise ValueError("Invalid grid, timing or refinement schedule")
         elif key in ("entrance_m", "plenum_m3"):
             m2.number(value, 0)
+        elif key == "bends":
+            end = 0
+            for bend in value:
+                if set(bend) != {"start_m", "radius_m", "width_m"}:
+                    raise ValueError("Invalid bend dimensions")
+                start = m2.number(bend["start_m"], end)
+                radius = m1.positive(m2.number(bend["radius_m"]))
+                width = m1.positive(m2.number(bend["width_m"]))
+                end = start + math.pi*radius
+                if end > config["line_length_m"] or config["inlet_m2"] >= 2*radius*width:
+                    raise ValueError("Bend outside line or closed inner radius")
         elif key != "driver":
             m1.positive(m2.number(value))
     driver = config["driver"]
@@ -75,14 +86,23 @@ def validate(config):
     return imported
 
 
-def propagate(omega, count, independent, length, outlet, inlet, rho, c, p, u):
+def propagate(omega, count, independent, length, outlet, inlet, rho, c, p, u, bend=None):
     """Integrate one linear area segment from its downstream end."""
     dx = length / count
+    def inertia(area):
+        if bend is None:
+            return 1/area
+        radius, width = bend["radius_m"], bend["width_m"]
+        half = area/(2*width)
+        if independent:
+            return 1/(2*width*radius*math.atanh(half/radius))
+        return 1/(width*radius*math.log((radius+half)/(radius-half)))
+
     if independent:
         # Integrate the acoustic momentum and continuity equations directly.
         def derivative(x, pressure, flow):
             area = outlet + (inlet - outlet) * x / length
-            return 1j * omega * rho * flow / area, 1j * omega * area * pressure / (rho * c**2)
+            return 1j * omega * rho * inertia(area) * flow, 1j * omega * area * pressure / (rho * c**2)
 
         for index in range(count):
             x = index * dx
@@ -96,7 +116,12 @@ def propagate(omega, count, independent, length, outlet, inlet, rho, c, p, u):
         cosine, sine = np.cos(omega * dx / c), 1j * np.sin(omega * dx / c)
         for index in range(count):
             area = outlet + (inlet - outlet) * (index + 0.5) / count
-            z = rho * c / area
+            if bend is None:
+                z = rho * c / area
+            else:
+                factor = math.sqrt(area*inertia(area))
+                cosine, sine = np.cos(omega*dx*factor/c), 1j*np.sin(omega*dx*factor/c)
+                z = rho*c*factor/area
             p, u = cosine*p + sine*z*u, cosine*u + sine*p/z
     return p, u
 
@@ -106,8 +131,22 @@ def line_boundary(cfg, omega, count, independent=False):
     rho, c = cfg["density_kg_m3"], cfg["c_m_s"]
     inlet = cfg["inlet_m2"]
     p, u = np.zeros_like(omega, complex), np.ones_like(omega, complex)
-    p, u = propagate(omega, count, independent, cfg["line_length_m"],
-                     cfg["outlet_m2"], inlet, rho, c, p, u)
+    length = cfg["line_length_m"]
+    def area(distance):
+        return inlet + (cfg["outlet_m2"]-inlet)*distance/length
+
+    end = length
+    for bend in reversed(cfg["bends"]):
+        start = bend["start_m"]
+        finish = start + math.pi*bend["radius_m"]
+        if finish < end:
+            p, u = propagate(omega, math.ceil(count*(end-finish)/length), independent, end-finish,
+                             area(end), area(finish), rho, c, p, u)
+        p, u = propagate(omega, math.ceil(count*(finish-start)/length), independent, finish-start,
+                         area(finish), area(start), rho, c, p, u, bend)
+        end = start
+    if end:
+        p, u = propagate(omega, math.ceil(count*end/length), independent, end, area(end), inlet, rho, c, p, u)
     if cfg["entrance_m"]:
         p, u = propagate(omega, count, independent, cfg["entrance_m"],
                          inlet, inlet, rho, c, p, u)

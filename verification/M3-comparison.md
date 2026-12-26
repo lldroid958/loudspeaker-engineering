@@ -74,3 +74,47 @@ All 12 cases satisfy the modeled volume, voltage and stroke constraints with fre
 | 60 L | 3.64e-4 | 9.09e-5 | 2.27e-5 | 7.58e-6 |
 
 The largest normalized complex error for the lumped cases was 7.90e-16. The RK4 step-doubling difference stayed below 2.62e-11. All cases passed the original numerical gates above. These checks cover the complex responses on the specified grid. Group delay uses the same 0.25 Hz spacing throughout.
+
+## Dual 6.5 and 8 inch comparison
+
+Run `python verification/m3_pairs.py` offline. The index under `runs/m3-pairs` identifies six manifest, raw trace and SVG sets. The adjacent CSV lists 96 reporting points with active constraints, limited SPL, current, voltage, delay, fit and worst drive ceiling over the full grid. The raw traces retain equal-output voltages within each four-loading group. All curves include layout conflicts for diagnostic use.
+
+The nominal 6.5 inch pair uses the existing 150 cm² fixture. The nominal 8 inch pair uses 220 cm² per driver, 35 g moving mass, 0.35 mm/N compliance, 2.2 N s/m resistance, 9.5 T m force factor and 0.7 mH inductance. Its free-air resonance follows from mass and compliance. Both use 6 Ω, 10 V RMS per driver and 4 mm peak stroke for each moving element. These are assumed synthetic parameters with zero numerical input uncertainty. The same vent, radiator and line geometry apply to both sizes. No retuning or product selection was performed.
+
+### Layout screen
+
+The [synthetic dimensions](../designs/reference-monitor-01/m3-layout.json) define a vertical pair with 20 mm edge and inter-frame gaps. Internal width and height are 215 × 410 mm or 255 × 490 mm. Depth follows from air volume plus solid displacement for the pair, structure, vent wall and radiator as applicable. Electronics are external. The 1 L duct air is already included in the net budget. The rear vent is aligned behind one driver and needs one bore diameter of free space beyond its inner end in addition to the 20 mm rear clearance. The opposing radiator needs its frame width plus both edge margins, its depth and stroke clearance.
+
+The line screen assumes direct feed into a straight rectangular inlet. The minimum opening is the cutout diameter times the sum of the cutout diameter and driver centre spacing. This is a necessary area check only. A transition, plenum or folded path needs separate geometry and acoustic verification. Line exterior dimensions remain unknown. The gross internal volume estimate includes solid allowances but does not establish how they fit the taper.
+
+| Pair | Volume | Sealed | Vented | Passive radiator | Tapered line |
+|---|---:|---|---|---|---|
+| 6.5 | 25 L | Conditional | Depth short 119 mm | Width short 30 mm | Inlet short 274 cm² |
+| 6.5 | 40 L | Conditional | Conditional | Width short 30 mm | Inlet short 143 cm² |
+| 6.5 | 60 L | Conditional | Conditional | Width short 30 mm | Conditional |
+| 8 | 25 L | Conditional | Depth short 223 mm | Conditional | Inlet short 558 cm² |
+| 8 | 40 L | Conditional | Depth short 103 mm | Conditional | Inlet short 427 cm² |
+| 8 | 60 L | Conditional | Conditional | Conditional | Inlet short 252 cm² |
+
+The 11 conflicts apply to this layout. The remaining 13 pass the listed checks subject to CAD verification of mounting, panel structure, tolerances, transitions and actual displacement. No desk envelope or real chassis drawings were specified.
+
+### Electrical and stroke constraints
+
+The preceding three-volume table covers the 6.5 inch pair. The following table uses the same limited SPL and V/C convention for the 8 inch pair. The last column gives the minimum allowed voltage over the entire grid and the limiting element. A voltage ceiling throughout the band is marked V.
+
+| Air | Loading | 33 Hz | 40 Hz | 63 Hz | 100 Hz | Minimum ceiling per driver |
+|---|---|---:|---:|---:|---:|---|
+| 25 L | Sealed | 85.3 V | 88.8 V | 96.8 V | 100.9 V | 10 V throughout |
+| 25 L | Vented | 88.6 V | 91.4 V | 99.0 V | 102.8 V | 3.98 V at 20 Hz, cone |
+| 25 L | Passive radiator | 86.2 V | 89.5 V | 97.3 V | 101.2 V | 6.53 V at 20 Hz, radiator |
+| 25 L | Tapered line | 85.7 V | 88.9 V | 99.1 V | 104.1 V | 3.87 V at 20 Hz, cone |
+| 40 L | Sealed | 87.5 V | 90.9 V | 97.6 V | 100.2 V | 10 V throughout |
+| 40 L | Vented | 92.0 V | 94.2 V | 99.7 V | 101.3 V | 3.87 V at 20 Hz, cone |
+| 40 L | Passive radiator | 88.4 V | 91.5 V | 97.9 V | 100.4 V | 8.25 V at 20 Hz, radiator |
+| 40 L | Tapered line | 89.6 V | 93.0 V | 102.4 V | 103.8 V | 4.14 V at 20 Hz, cone |
+| 60 L | Sealed | 88.1 C | 91.5 C | 97.7 V | 99.8 V | 9.10 V at 22.5 Hz, cone |
+| 60 L | Vented | 93.1 V | 95.0 V | 99.3 V | 100.5 V | 4.31 V at 20 Hz, cone |
+| 60 L | Passive radiator | 89.2 C | 92.2 C | 97.9 V | 99.9 V | 9.59 V at 35.5 Hz, cone |
+| 60 L | Tapered line | 90.9 C | 96.5 V | 104.3 V | 103.6 V | 4.54 V at 20 Hz, cone |
+
+The 8 inch line cases show 128 to 256 section changes of 1.36e-5, 1.53e-5 and 1.93e-5 in ascending volume order. Their independent RK4 differences are 4.53e-6, 5.10e-6 and 6.45e-6. All six groups passed the original checks. Current and power are demands only. Amplifier, thermal and vent noise limits remain unknown. M2 independent holdout and hardware acceptance remain pending.

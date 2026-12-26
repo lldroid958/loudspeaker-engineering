@@ -16,9 +16,10 @@ def current(row, drive):
     return complex(*row["current_a"]) * row["max_v_rms"] / drive
 
 
-def plot(litres, loads, drive, stroke):
+def plot(litres, loads, drive, stroke, size=None):
+    heading = f"Dual {size}-inch" if size else "Synthetic bass loading"
     panels = [
-        ("Peak excursion at 10 V · mm", range(0, 17, 4), lambda r: 1000*r["cone_peak_m"]),
+        ("Peak excursion at 10 V · mm", range(0, 21, 4), lambda r: 1000*r["cone_peak_m"]),
         ("Limited SPL at 1 m · dB", range(60, 111, 10), lambda r: 20*math.log10(r["max_pa"]/20e-6)),
         ("Voltage per driver · V RMS", range(0, 13, 3), lambda r: r["max_v_rms"]),
         ("Current per driver · A RMS", [0, 0.5, 1, 1.5, 2], lambda r: abs(current(r, drive))),
@@ -28,8 +29,8 @@ def plot(litres, loads, drive, stroke):
     svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1050" viewBox="0 0 1240 1050">',
            '<rect width="1240" height="1050" fill="white"/>',
            '<g font-family="Arial, sans-serif" fill="#172d43" font-size="16">',
-           f'<text x="40" y="42" font-size="28" font-weight="bold">Synthetic bass loading · {litres} L total air</text>',
-           '<text x="40" y="72">Two in-phase drivers · 10 V RMS ceiling per driver · 4 mm peak stroke · full space</text>']
+           f'<text x="40" y="42" font-size="28" font-weight="bold">{heading} · {litres} L total air</text>',
+           '<text x="40" y="72">Synthetic pair · 10 V RMS ceiling per driver · 4 mm peak stroke · full space</text>']
     for x, color, label in zip((40, 205, 370, 610), COLORS.values(), LABELS):
         svg.append(f'<path d="M{x} 104h32" stroke="{color}" stroke-width="4"/>')
         svg.append(f'<text x="{x+42}" y="110">{label}</text>')

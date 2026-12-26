@@ -1,0 +1,10 @@
+id,metric,status,evidence
+A01,band edges,pending,
+A02,on-axis response,pending,
+A03,pair matching,pending,
+A04,coverage,pending,
+A05,harmonic distortion,pending,
+A06,compression,pending,
+A07,headroom,pending,
+A08,tracking latency,pending,
+A09,self-noise,pending,

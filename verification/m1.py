@@ -156,6 +156,8 @@ def cache_key(config, model=None):
     files = [digest(Path(__file__).read_bytes())]
     if model is not None:
         files.append(digest(Path(model.__file__).read_bytes()))
+        if hasattr(model, "dependencies"):
+            files.append(model.dependencies())
     return digest(encode([config, files, environment_lock()]))
 
 
@@ -261,6 +263,8 @@ def run(root, config, model=None):
     if model is not None:
         manifest.update(model.metadata(recorded_inputs))
         manifest["solver_sha256"] = digest(Path(model.__file__).read_bytes())
+        if hasattr(model, "dependencies"):
+            manifest["dependencies"] = model.dependencies()
         if failure is None:
             manifest["warnings"].extend(json.loads(raw)["imported"]["warnings"])
     path = folder / "manifest.json"

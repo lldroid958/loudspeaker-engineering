@@ -1,0 +1,228 @@
+"""Offline synthetic pair comparison. Run python verification/m3_compare.py."""
+import math
+from pathlib import Path
+import sys
+
+import numpy as np
+
+import m1
+import m2
+
+LOADS = ("sealed", "vented", "passive_radiator", "tapered_line")
+REFERENCE = "exp(+jωt), RMS, both terminals at t=0, outward flow, 1 m full space"
+
+
+def fixture():
+    driver = m2.fixture()["driver"]
+    driver["source"] = "verification/m3_compare.py:fixture, adapted from M2"
+    for name, value, unit in [("Sd", 150, "cm²"), ("Xmax", 4, "mm"), ("drive", 10, "V RMS")]:
+        driver["parameters"][name] = dict(value=value, unit=unit, uncertainty=0)
+    return dict(driver=driver, grid_hz=[i / 4 for i in range(80, 481)],
+                reference=REFERENCE, c_m_s=343, density_kg_m3=1.2, air_m3=0.04,
+                duct_area_m2=0.004, duct_length_m=0.25, effective_length_m=0.30,
+                radiator_area_m2=0.025, radiator_mass_kg=0.31,
+                radiator_compliance_m_N=0.001, radiator_loss_N_s_m=2,
+                line_length_m=1.6, inlet_m2=0.035, outlet_m2=0.015,
+                sections=[32, 64, 128, 256], reference_steps=512)
+
+
+def dependencies():
+    return dict(numpy=np.__version__, m2_sha256=m1.digest(Path(m2.__file__).read_bytes()))
+
+
+def metadata(config):
+    return dict(source_ids=["docs/03-acoustic-theory.md", "verification/m3_compare.py:fixture"],
+                uncertainty="exact synthetic inputs, physical uncertainty unknown",
+                validity="20–120 Hz, linear plane waves and compact monopoles",
+                solver="coupled pair, lumped loads and midpoint duct cascade",
+                boundary="rigid walls, ideal open ends, no radiation feedback",
+                reference=REFERENCE, units="SI, complex RMS [real, imaginary], peak m, dB re 20 µPa",
+                mesh=config.get("sections"))
+
+
+def validate(config):
+    expected = fixture()
+    if config.keys() != expected.keys():
+        raise ValueError("Missing or unexpected SI inputs")
+    for key, value in config.items():
+        if key in ("grid_hz", "reference", "sections", "reference_steps"):
+            if value != expected[key]:
+                raise ValueError("Invalid grid, timing or refinement schedule")
+        elif key != "driver":
+            m1.positive(m2.number(value))
+    driver = config["driver"]
+    imported = m2.import_driver(driver)
+    if (driver["kind"] != "synthetic" or driver["valid_hz"] != [20, 120]
+            or imported["warnings"] or any(imported["si"][k] is None
+                                          for k in (*m2.REQUIRED, "Sd", "Xmax", "drive"))):
+        raise ValueError("Incomplete or inconsistent synthetic driver")
+    volume = config["air_m3"]
+    duct = config["duct_area_m2"] * config["duct_length_m"]
+    line = config["line_length_m"] * (config["inlet_m2"] + config["outlet_m2"]) / 2
+    if (duct >= volume or config["effective_length_m"] < config["duct_length_m"]
+            or config["inlet_m2"] <= config["outlet_m2"]
+            or not math.isclose(line, volume, rel_tol=1e-12)):
+        raise ValueError("Invalid air budget or effective length")
+    return imported
+
+
+def line_boundary(cfg, omega, count, independent=False):
+    """Inlet pressure and flow for unit outlet flow, integrating toward the driver."""
+    length = cfg["line_length_m"]
+    dx = length / count
+    rho, c = cfg["density_kg_m3"], cfg["c_m_s"]
+    outlet, inlet = cfg["outlet_m2"], cfg["inlet_m2"]
+    p, u = np.zeros_like(omega, complex), np.ones_like(omega, complex)
+    if independent:
+        # Integrate the acoustic momentum and continuity equations directly.
+        def derivative(x, pressure, flow):
+            area = outlet + (inlet - outlet) * x / length
+            return 1j * omega * rho * flow / area, 1j * omega * area * pressure / (rho * c**2)
+
+        for index in range(count):
+            x = index * dx
+            a, b = derivative(x, p, u)
+            d, e = derivative(x + dx/2, p + a*dx/2, u + b*dx/2)
+            g, h = derivative(x + dx/2, p + d*dx/2, u + e*dx/2)
+            j, k = derivative(x + dx, p + g*dx, u + h*dx)
+            p += dx * (a + 2*d + 2*g + j) / 6
+            u += dx * (b + 2*e + 2*h + k) / 6
+    else:
+        cosine, sine = np.cos(omega * dx / c), 1j * np.sin(omega * dx / c)
+        for index in range(count):
+            area = outlet + (inlet - outlet) * (index + 0.5) / count
+            z = rho * c / area
+            p, u = cosine*p + sine*z*u, cosine*u + sine*p/z
+    return p, u
+
+
+def boundary(cfg, omega, load, count, independent):
+    """Return rear pressure and injected flow per unit secondary flow."""
+    rho, c = cfg["density_kg_m3"], cfg["c_m_s"]
+    volume = cfg["air_m3"]
+    if load == "tapered_line":
+        return line_boundary(cfg, omega, count, independent)
+    if load == "vented":
+        area = cfg["duct_area_m2"]
+        volume -= area * cfg["duct_length_m"]
+        z = 1j * omega * rho * cfg["effective_length_m"] / area
+    elif load == "passive_radiator":
+        z = (cfg["radiator_loss_N_s_m"] + 1j * omega * cfg["radiator_mass_kg"]
+             + 1 / (1j * omega * cfg["radiator_compliance_m_N"])) / cfg["radiator_area_m2"]**2
+    else:
+        # Sealed case uses unit rear pressure as the boundary amplitude.
+        return np.ones_like(omega), 1j * omega * volume / (rho * c**2)
+    return z, 1 + 1j * omega * volume * z / (rho * c**2)
+
+
+def response(cfg, driver, omega, load, count=0, independent=False):
+    p, u = boundary(cfg, omega, load, count, independent)
+    area, force = driver["Sd"], driver["Bl"]
+    ze = driver["Re"] + 1j * omega * driver["Le"]
+    zm = driver["Rms"] + 1j * omega * driver["Mms"] + 1 / (1j * omega * driver["Cms"])
+    if independent:
+        # Solve the coupled electrical, mechanical and volume continuity equations.
+        matrix = np.zeros((len(omega), 3, 3), complex)
+        matrix[:, 0, 0], matrix[:, 0, 1] = ze, force
+        matrix[:, 1, 0], matrix[:, 1, 1], matrix[:, 1, 2] = -force, zm, area*p
+        matrix[:, 2, 1], matrix[:, 2, 2] = -2*area, u
+        rhs = np.zeros((len(omega), 3, 1), complex)
+        rhs[:, 0, 0] = driver["drive"]
+        try:
+            current, velocity, amplitude = np.linalg.solve(matrix, rhs)[:, :, 0].T
+        except np.linalg.LinAlgError as exc:
+            raise ValueError("Singular coupled reference") from exc
+    else:
+        amplitude = 2 * area * force * driver["drive"] / (
+            (ze*zm + force**2)*u + 2*area**2*ze*p)
+        velocity = u * amplitude / (2 * area)
+        current = (driver["drive"] - force*velocity) / ze
+    secondary = np.zeros_like(amplitude) if load == "sealed" else amplitude
+    front = 2 * area * velocity
+    propagation = 1j * omega * cfg["density_kg_m3"] * np.exp(-1j * omega / cfg["c_m_s"]) / (4*math.pi)
+    return dict(current_a=current, cone_m_s=velocity, rear_pa=p*amplitude,
+                front_m3_s=front, secondary_m3_s=secondary,
+                pressure_pa=propagation*(front-secondary))
+
+
+def compare(a, b, grid, history, label, limit):
+    errors = {}
+    for key in a:
+        if not np.isfinite(a[key]).all() or not np.isfinite(b[key]).all():
+            raise ValueError("Nonfinite response")
+        scale = max(np.max(abs(a[key])), np.max(abs(b[key])))
+        if scale:
+            delta = abs(a[key] - b[key]) / scale
+            index = int(np.argmax(delta))
+            errors[key] = dict(error=float(delta[index]), hz=grid[index])
+    history.append(dict(check=label, limit=limit, maxima=errors))
+    if any(item["error"] > limit for item in errors.values()):
+        raise ValueError("Unconverged " + label)
+
+
+def rows(cfg, driver, omega, load, values):
+    cone = math.sqrt(2) * abs(values["cone_m_s"]) / omega
+    radiator = math.sqrt(2) * abs(values["secondary_m3_s"]) / (omega * cfg["radiator_area_m2"])
+    ratio = np.maximum(1, cone / driver["Xmax"])
+    if load == "passive_radiator":
+        ratio = np.maximum(ratio, radiator / driver["Xmax"])
+    pressure = values["pressure_pa"]
+    if np.any(abs(pressure) == 0):
+        raise ValueError("Undefined delay at exact null")
+    delay = -np.gradient(np.unwrap(np.angle(pressure)), omega)
+    result = []
+    for i, hz in enumerate(cfg["grid_hz"]):
+        limit = "voltage" if ratio[i] == 1 else "cone"
+        if limit == "cone" and load == "passive_radiator" and radiator[i] > cone[i]:
+            limit = "radiator"
+        row = {key: complex(value[i]) for key, value in values.items()}
+        row.update(hz=hz, cone_peak_m=float(cone[i]), limit=limit,
+                   max_v_rms=float(driver["drive"]/ratio[i]),
+                   max_pa=float(abs(pressure[i])/ratio[i]), delay_s=float(delay[i]),
+                   radiator_peak_m=float(radiator[i]) if load == "passive_radiator" else None,
+                   vent_m_s=float(abs(values["secondary_m3_s"][i])/cfg["duct_area_m2"])
+                   if load == "vented" else None)
+        result.append(row)
+    return result
+
+
+def solve(config, history):
+    imported = validate(config)
+    driver = imported["si"]
+    grid = config["grid_hz"]
+    omega = math.tau * np.array(grid)
+    results = {}
+    with np.errstate(all="raise"):
+        for load in LOADS:
+            line = load == "tapered_line"
+            previous = None
+            for count in config["sections"] if line else [0]:
+                values = response(config, driver, omega, load, count)
+                if previous is not None:
+                    compare(previous, values, grid, history, f"line {count//2} to {count}", 0.001)
+                previous = values
+            reference = response(config, driver, omega, load, config["reference_steps"], True)
+            if line:
+                finer = response(config, driver, omega, load, 2*config["reference_steps"], True)
+                compare(reference, finer, grid, history, "RK4 512 to 1024", 1e-8)
+                reference = finer
+            compare(values, reference, grid, history, load + " independent", 0.0001 if line else 1e-10)
+            results[load] = rows(config, driver, omega, load, values)
+        for group in zip(*results.values()):
+            common = min(row["max_pa"] for row in group)
+            for row in group:
+                row["common_pa"] = common
+                row["common_v_rms"] = driver["drive"] * common / abs(row["pressure_pa"])
+    return dict(imported=imported, reference=REFERENCE, convergence=history, loads=results)
+
+
+def validate_result(config, result):
+    validate(config)
+    if (result["reference"] != REFERENCE or set(result["loads"]) != set(LOADS)
+            or any([row["hz"] for row in rows] != config["grid_hz"]
+                   for rows in result["loads"].values())):
+        raise ValueError("Invalid cached comparison")
+
+
+if __name__ == "__main__":
+    print(m1.run(Path("runs/m3-comparison"), fixture(), sys.modules[__name__]))

@@ -1,0 +1,26 @@
+# 05 · Verification and acceptance
+
+Use the [thresholds](01-design-objectives.md) and [register](../verification/acceptance.csv). Each unit needs a serial number, calibration file, firmware and DSP preset hash, orientation, microphone position, environment, uncertainty estimate and raw recording ID. Repeat each test after repositioning. Report both results. A pass requires both results including uncertainty to fall within the limit. Mark unresolved values inconclusive.
+
+## Measurement protocol
+
+Calibrate the microphone and input chain before and after the session. Reference a single monitor to 1 m full space on the design axis unless specified. Use an anechoic measurement or validated near-field scan. For windowed measurements report the lowest valid frequency. Where needed merge phase-aligned cone and port measurements with diffraction correction, verifying a common overlap against a free-field reference. Retain raw data and use 1/24-octave smoothing for response scoring only.
+
+| ID | Method |
+|---|---|
+| A01 | Sweep 15 Hz to 32 kHz at 96 kHz sampling with a calibrated wideband chain. Set mean 500 Hz to 2 kHz level to 86 dB on a log grid. Find first outward -3 dB crossings from the passband. |
+| A02 | Use the A01 trace and reference. Record largest absolute deviation and its frequency. |
+| A03 | Swap units on the same stand at identical gain and input. Compare pointwise with no separate renormalization. |
+| A04 | Rotate in 5° steps in both principal planes. Subtract the on-axis response at each frequency. Compare consecutive third-octave band levels at each angle. Plot absolute levels, -6 dB width and nulls. Inspect full spherical data before reporting sound power. |
+| A05 | Use stepped sines at 1/12 octave, setting the fundamental to 96 dB at each step. Capture at 192 kHz with a chain calibrated through 50 kHz. Divide root-sum-square pressure of harmonics 2–5 by fundamental. Report noise floor and each harmonic. |
+| A06 | Measure identical sweeps at fixed gains 16 dB apart, referenced to 86 and 102 dB at 1 kHz. Subtract 16 dB from the higher trace and compare pointwise. Log limiter action. |
+| A07 | Confirm source spectrum, crest factor, duration, RMS and peak detector, geometry and half-space conversion before comparison. Log temperatures, limiting and drift. Keep pending if test equivalence cannot be established. |
+| A08 | Measure synchronized digital stimulus to DAC impulse delay with calibrated capture delay removed. Repeat 20 cold starts and score the maximum. Include processing buffers and converter filters. Report network delay separately. |
+| A09 | Measure 60 s A-weighted equivalent level at reference gain (+4 dBu for 98 dB SPL at 1 m at 1 kHz), input terminated and auto-mute disabled. Require combined room and instrument floor ≥10 dB below the limit or report an upper bound. |
+
+## Progression and correlation
+
+- Verify polarity, impedance and transfer functions at low level. Check protection on dummy loads before increasing drive. Use remote monitoring for high-level runs. Abort on clipping, unexpected noise, invalid sensors or any component limit.
+- Freeze predictions before measuring the prototype. Compare impedance peaks, LF tuning, axial trace and 15°, 30°, 45° and 60° off-axis traces. Investigate tuning errors above 5% or response errors above 2 dB over a third octave. Retest revised models on a held-out unit or geometry.
+- Compare with a physical PMC6-2 using identical placement, processing and calibrated levels. Include randomized, level-matched listening for vocal imaging, bass decay and mix translation. Record preference separately from objective results. Restrict claims to measured conditions.
+- For each result store a manifest URI, checksum, actual value, uncertainty and review date in the evidence record. Reopen affected rows after changes to geometry, components, firmware or calibration.

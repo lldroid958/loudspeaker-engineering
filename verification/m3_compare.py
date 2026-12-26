@@ -26,7 +26,8 @@ def fixture(litres=40):
                 radiator_compliance_m_N=0.001, radiator_loss_N_s_m=2,
                 line_length_m=1.6, entrance_m=0, plenum_m3=0,
                 inlet_m2=0.035*scale, outlet_m2=0.015*scale,
-                sections=[32, 64, 128, 256], reference_steps=512, bends=[])
+                sections=[32, 64, 128, 256], reference_steps=512, bends=[],
+                bend_resistance=0, radiation_factor=0, end_correction_radii=0)
 
 
 def dependencies():
@@ -54,7 +55,8 @@ def validate(config):
         if key in ("grid_hz", "reference", "sections", "reference_steps"):
             if value != expected[key]:
                 raise ValueError("Invalid grid, timing or refinement schedule")
-        elif key in ("entrance_m", "plenum_m3"):
+        elif key in ("entrance_m", "plenum_m3", "bend_resistance", "radiation_factor",
+                     "end_correction_radii"):
             m2.number(value, 0)
         elif key == "bends":
             end = 0
@@ -76,6 +78,11 @@ def validate(config):
                                           for k in (*m2.REQUIRED, "Sd", "Xmax", "drive"))):
         raise ValueError("Incomplete or inconsistent synthetic driver")
     volume = config["air_m3"]
+    if config["bend_resistance"] and not config["bends"]:
+        raise ValueError("Bend resistance requires bends")
+    if (config["radiation_factor"] or config["end_correction_radii"]) and (
+            math.tau*config["grid_hz"][-1]*math.sqrt(config["outlet_m2"]/math.pi)/config["c_m_s"] > 0.25):
+        raise ValueError("Outlet outside low-ka range")
     duct = config["duct_area_m2"] * config["duct_length_m"]
     line = (config["line_length_m"] * (config["inlet_m2"] + config["outlet_m2"]) / 2
             + config["entrance_m"] * config["inlet_m2"] + config["plenum_m3"])
@@ -86,9 +93,10 @@ def validate(config):
     return imported
 
 
-def propagate(omega, count, independent, length, outlet, inlet, rho, c, p, u, bend=None):
+def propagate(omega, count, independent, length, outlet, inlet, rho, c, p, u, bend=None, loss=0):
     """Integrate one linear area segment from its downstream end."""
     dx = length / count
+
     def inertia(area):
         if bend is None:
             return 1/area
@@ -102,7 +110,8 @@ def propagate(omega, count, independent, length, outlet, inlet, rho, c, p, u, be
         # Integrate the acoustic momentum and continuity equations directly.
         def derivative(x, pressure, flow):
             area = outlet + (inlet - outlet) * x / length
-            return 1j * omega * rho * inertia(area) * flow, 1j * omega * area * pressure / (rho * c**2)
+            series = 1j * omega * rho * inertia(area) + loss*rho*c/(length*area)
+            return series * flow, 1j * omega * area * pressure / (rho * c**2)
 
         for index in range(count):
             x = index * dx
@@ -116,7 +125,13 @@ def propagate(omega, count, independent, length, outlet, inlet, rho, c, p, u, be
         cosine, sine = np.cos(omega * dx / c), 1j * np.sin(omega * dx / c)
         for index in range(count):
             area = outlet + (inlet - outlet) * (index + 0.5) / count
-            if bend is None:
+            if loss:
+                series = 1j * omega * rho * inertia(area) + loss*rho*c/(length*area)
+                shunt = 1j * omega * area / (rho*c**2)
+                gamma = np.sqrt(series*shunt)
+                cosine, sine = np.cosh(gamma*dx), np.sinh(gamma*dx)
+                z = series/gamma
+            elif bend is None:
                 z = rho * c / area
             else:
                 factor = math.sqrt(area*inertia(area))
@@ -126,11 +141,20 @@ def propagate(omega, count, independent, length, outlet, inlet, rho, c, p, u, be
     return p, u
 
 
+def outlet_impedance(cfg, omega):
+    """Low-ka radiation load for an equivalent circular opening, pressure per flow."""
+    rho, c = cfg["density_kg_m3"], cfg["c_m_s"]
+    area = cfg["outlet_m2"]
+    radius = math.sqrt(area/math.pi)
+    resistance = cfg["radiation_factor"] * rho * omega**2 / (4*math.pi*c)
+    return resistance + 1j*omega*rho*cfg["end_correction_radii"]*radius/area
+
+
 def line_boundary(cfg, omega, count, independent=False):
     """Inlet pressure and flow for unit outlet flow, integrating toward the driver."""
     rho, c = cfg["density_kg_m3"], cfg["c_m_s"]
     inlet = cfg["inlet_m2"]
-    p, u = np.zeros_like(omega, complex), np.ones_like(omega, complex)
+    p, u = outlet_impedance(cfg, omega), np.ones_like(omega, complex)
     length = cfg["line_length_m"]
     def area(distance):
         return inlet + (cfg["outlet_m2"]-inlet)*distance/length
@@ -143,7 +167,7 @@ def line_boundary(cfg, omega, count, independent=False):
             p, u = propagate(omega, math.ceil(count*(end-finish)/length), independent, end-finish,
                              area(end), area(finish), rho, c, p, u)
         p, u = propagate(omega, math.ceil(count*(finish-start)/length), independent, finish-start,
-                         area(finish), area(start), rho, c, p, u, bend)
+                         area(finish), area(start), rho, c, p, u, bend, cfg["bend_resistance"])
         end = start
     if end:
         p, u = propagate(omega, math.ceil(count*end/length), independent, end, area(end), inlet, rho, c, p, u)

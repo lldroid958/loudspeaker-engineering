@@ -196,3 +196,35 @@ All levels and changes are dB at 1 m full space. The voltage ceiling is active a
 The lossless bend approximation assumes uniform pressure across each section and angular flow proportional to inverse radius. For width w, local height h and center radius R, integrating that velocity profile gives inertance per centerline length ρ/[wR ln((R+h/2)/(R−h/2))]. Compliance per length remains wh/(ρc²). With the curvature correction disabled, the five-piece path agrees with the straight duct in the independent split test. The compact source model omits bend losses, scattering, transverse modes, position-dependent radiation and changes in throat loading. The small predicted differences do not establish a hardware gain.
 
 All 401 bins passed the original convergence gates. The folded cascade uses nominal 32, 64, 128 and 256 sections apportioned by segment length and rounded up. Across the ten runs the largest normalized complex change from 128 to 256 was 4.46e-5. The independent RK4 512 to 1024 change was at most 3.98e-10 and the final cascade versus RK4 difference was at most 1.49e-5. M2 holdout and hardware acceptance remain pending.
+
+## Bend losses and outlet radiation sensitivity
+
+Run `python verification/m3_sensitivity.py` offline. The manifest and raw traces under `runs/m3-sensitivity` cover 60 sweeps on the original 401-bin grid. The five 1.6 m lines retain the same net air volumes, plenums, tapers, 10 V RMS per driver and 4 mm peak stroke. All 60 scenarios reached the voltage ceiling at 33 Hz.
+
+The [synthetic scenarios](../designs/reference-monitor-01/m3-sensitivity.json) bracket behavior with assumed parameters. At each bend the distributed series resistance is βρc/(LS), where L is the individual bend length and S is local area. The dimensionless β values 0, 0.02 and 0.08 give zero, smaller and larger linear losses relative to local characteristic impedance. The physical coefficients and their dependence on drive level remain unknown.
+
+For outlet area S, equivalent radius a = √(S/π) and wavenumber k, the normalized load ZS/(ρc) is F(ka)²/4 + jEka. The ideal outlet uses F = E = 0. The full-space proxy uses F = 1 and E = 0.6. The half-space proxy uses F = 2 and E = 0.85. The model rejects ka above 0.25. These changes affect terminal impedance only. The common 1 m full-space pressure calculation retains the original coherent front and outlet sum and timing. The circular approximation omits actual slot aspect ratio, mutual radiation, cabinet diffraction, nonlinear bend losses and turbulence.
+
+Each cell gives limited SPL in dB followed by group delay in ms at 33 Hz. Delay includes propagation and comes from the phase derivative of summed pressure. Each row uses the same outlet impedance for straight and folded cases.
+
+| Pair | Air | Outlet | Straight | Folded β = 0 | Folded β = 0.02 | Folded β = 0.08 |
+|---|---:|---|---:|---:|---:|---:|
+| 6.5 | 25 L | Ideal | 87.10 / 8.72 | 87.12 / 8.77 | 86.90 / 8.93 | 86.24 / 9.10 |
+| 6.5 | 25 L | Full | 87.09 / 8.55 | 87.12 / 8.59 | 86.91 / 8.76 | 86.30 / 8.96 |
+| 6.5 | 25 L | Half | 87.09 / 8.48 | 87.11 / 8.53 | 86.92 / 8.69 | 86.32 / 8.91 |
+| 6.5 | 40 L | Ideal | 91.65 / 15.35 | 91.72 / 15.83 | 91.22 / 15.50 | 89.88 / 14.26 |
+| 6.5 | 40 L | Full | 91.67 / 14.65 | 91.75 / 15.10 | 91.30 / 14.91 | 90.08 / 13.98 |
+| 6.5 | 40 L | Half | 91.66 / 14.37 | 91.75 / 14.80 | 91.32 / 14.66 | 90.14 / 13.86 |
+| 8 | 25 L | Ideal | 86.21 / 6.63 | 86.21 / 6.64 | 86.12 / 6.73 | 85.80 / 6.91 |
+| 8 | 25 L | Full | 86.22 / 6.60 | 86.22 / 6.61 | 86.13 / 6.70 | 85.83 / 6.87 |
+| 8 | 25 L | Half | 86.22 / 6.59 | 86.22 / 6.59 | 86.13 / 6.69 | 85.84 / 6.86 |
+| 8 | 40 L | Ideal | 90.43 / 10.21 | 90.46 / 10.31 | 90.20 / 10.37 | 89.42 / 10.27 |
+| 8 | 40 L | Full | 90.43 / 9.98 | 90.46 / 10.07 | 90.22 / 10.15 | 89.51 / 10.13 |
+| 8 | 40 L | Half | 90.42 / 9.89 | 90.46 / 9.97 | 90.23 / 10.07 | 89.54 / 10.07 |
+| 8 | 60 L | Ideal | 94.13 / 16.35 | 94.17 / 16.90 | 93.64 / 16.35 | 92.23 / 14.69 |
+| 8 | 60 L | Full | 94.21 / 15.72 | 94.29 / 16.29 | 93.81 / 15.90 | 92.52 / 14.58 |
+| 8 | 60 L | Half | 94.22 / 15.45 | 94.31 / 16.01 | 93.86 / 15.68 | 92.62 / 14.51 |
+
+Relative to the matched straight lines, β = 0.02 reduced output by 0.09–0.49 dB and changed delay by +0.004 to +0.289 ms. At β = 0.08 output fell by 0.38–1.90 dB and delay changed by −1.65 to +0.43 ms. Holding geometry and resistance constant, replacing the ideal outlet with either radiation proxy changed output by −0.01 to +0.39 dB and shortened delay by 0.03–1.03 ms.
+
+The largest normalized complex change from 128 to 256 sections was 4.51e-5. RK4 step doubling changed the response by at most 3.98e-10 and the final cascade differed from RK4 by at most 1.50e-5. Delay checks compare the 0.25 Hz grid derivative to independent RK4 central differences with 0.025 and 0.0025 Hz offsets. The new delay gates allow 0.1 ms grid error and 0.001 ms between fine estimates to resolve sub-millisecond changes. The largest fine-step difference was 0.000028 ms. The table uses the finest estimate. Hardware acceptance and the M2 independent holdout remain pending.

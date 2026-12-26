@@ -1,0 +1,9 @@
+{
+  "source": "M3 synthetic sensitivity assumptions, revision 1",
+  "bend_resistance": [0, 0.02, 0.08],
+  "outlet_loads": {
+    "ideal": {"radiation_factor": 0, "end_correction_radii": 0},
+    "full_space": {"radiation_factor": 1, "end_correction_radii": 0.6},
+    "half_space": {"radiation_factor": 2, "end_correction_radii": 0.85}
+  }
+}

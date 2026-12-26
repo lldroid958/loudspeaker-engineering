@@ -258,3 +258,35 @@ At 33 Hz every pair reached the voltage ceiling. Each cell compares circle → s
 The slot changed output by −0.037 to +0.001 dB, increased delay by 0.013–0.108 ms and increased mean velocity by 0.011–0.033 m/s. The digits show numerical differences. The comparison includes both the aperture shape and the low-frequency approximation in the circular baseline. It omits nonuniform flow, finite cabinet diffraction, edge turbulence, mutual radiation and nonlinear compression. Local peak velocity and audible flow noise remain unknown.
 
 The normalized impedance differences at orders 8 to 16 and 16 to 32 were below 0.001 and 1e-6 respectively. The order-32 result agreed with independent order-64 polar integration within 4.30e-12. These new quadrature gates keep terminal error below the existing line comparison budget. Across 401 frequencies the largest 128 to 256 section change was 4.48e-5 and the final cascade differed from RK4 by at most 1.42e-5. Fine delay estimates agreed within 0.000028 ms. The M2 holdout and hardware acceptance remain pending.
+
+## Nonuniform outlet velocity and edge loss
+
+Run `python verification/m3_edge.py` offline. Each of the five folded lines uses its previous geometry, net air, 10 V RMS per driver, 4 mm peak stroke and β = 0.08 bend resistance. The [synthetic scenarios](../designs/reference-monitor-01/m3-edge.json) cross three height profiles with three independent edge resistances. The comparison baseline is the previous uniform slot with no added edge resistance.
+
+For fractional height y from 0 to 1 the in-phase velocity multiplier is 1 + a[6y(1−y)−1]. The width profile is uniform. The height average is one, so integrated flow is conserved. The uniform, center-peaked and edge-peaked cases use a = 0, 1 and −0.5. Both nonuniform profiles have the same maximum multiplier of 1.5 to isolate the effect of peak location. The edge case assumes a finite maximum at the opening lip and omits the viscous boundary layer. These are prescribed shapes with unknown physical uncertainty.
+
+The Rayleigh integral weights source and receiver by the same profile for a power-consistent terminal load. The height overlap becomes the autocorrelation of the prescribed shape. Three-point Gaussian integration is exact for the resulting quartic. A separate linear series resistance ερc/S represents the edge pressure drop for outlet area S. The dimensionless ε values 0, 0.02 and 0.08 are sensitivity assumptions. The model excludes level-dependent separation and vortex shedding.
+
+Peak velocity is the largest local sinusoidal amplitude over height and time, calculated as √2 times the area-mean RMS magnitude times the maximum profile multiplier at the allowed voltage. Group delay includes 1 m propagation. The following cells give 33 Hz SPL in dB, delay in ms and local peak in m/s. The last column gives the highest local peak across 20–120 Hz for the strongest added resistance.
+
+| Pair | Air | Profile | ε = 0 | ε = 0.02 | ε = 0.08 | Band peak at ε = 0.08 |
+|---|---:|---|---:|---:|---:|---:|
+| 6.5 | 25 L | uniform | 86.309 / 8.948 / 4.608 | 86.108 / 8.896 / 4.470 | 85.583 / 8.650 / 4.085 | 5.22 at 24 Hz |
+| 6.5 | 25 L | center | 86.314 / 8.936 / 6.898 | 86.114 / 8.886 / 6.692 | 85.590 / 8.644 / 6.117 | 7.82 at 24 Hz |
+| 6.5 | 25 L | edge | 86.307 / 8.950 / 6.916 | 86.107 / 8.898 / 6.708 | 85.581 / 8.652 / 6.129 | 7.83 at 24 Hz |
+| 6.5 | 40 L | uniform | 90.114 / 13.903 / 4.630 | 89.729 / 13.490 / 4.395 | 88.757 / 12.326 / 3.807 | 4.08 at 28.75 Hz |
+| 6.5 | 40 L | center | 90.133 / 13.870 / 6.926 | 89.750 / 13.465 / 6.576 | 88.780 / 12.317 / 5.699 | 6.12 at 28.75 Hz |
+| 6.5 | 40 L | edge | 90.110 / 13.911 / 6.950 | 89.725 / 13.496 / 6.597 | 88.751 / 12.329 / 5.713 | 6.13 at 28.75 Hz |
+| 8 | 25 L | uniform | 85.831 / 6.876 / 4.045 | 85.733 / 6.874 / 3.973 | 85.471 / 6.825 / 3.756 | 7.27 at 120 Hz |
+| 8 | 25 L | center | 85.832 / 6.874 / 6.061 | 85.735 / 6.872 / 5.952 | 85.474 / 6.824 / 5.628 | 10.90 at 120 Hz |
+| 8 | 25 L | edge | 85.830 / 6.876 / 6.069 | 85.732 / 6.875 / 5.961 | 85.471 / 6.826 / 5.635 | 10.90 at 120 Hz |
+| 8 | 40 L | uniform | 89.517 / 10.104 / 4.100 | 89.283 / 9.984 / 3.963 | 88.673 / 9.565 / 3.588 | 4.49 at 22.5 Hz |
+| 8 | 40 L | center | 89.524 / 10.091 / 6.135 | 89.292 / 9.973 / 5.930 | 88.683 / 9.560 / 5.372 | 6.74 at 22.5 Hz |
+| 8 | 40 L | edge | 89.515 / 10.107 / 6.154 | 89.281 / 9.986 / 5.947 | 88.670 / 9.567 / 5.385 | 6.74 at 22.5 Hz |
+| 8 | 60 L | uniform | 92.579 / 14.532 / 4.044 | 92.176 / 14.042 / 3.831 | 91.164 / 12.730 / 3.305 | 3.50 at 26.75 Hz |
+| 8 | 60 L | center | 92.607 / 14.513 / 6.050 | 92.206 / 14.030 / 5.733 | 91.196 / 12.733 / 4.948 | 5.25 at 26.75 Hz |
+| 8 | 60 L | edge | 92.572 / 14.537 / 6.070 | 92.169 / 14.045 / 5.751 | 91.156 / 12.729 / 4.959 | 5.25 at 26.75 Hz |
+
+All 45 cases reached the 10 V ceiling at 33 Hz. Without added edge resistance the two nonuniform shapes changed output by less than 0.03 dB and delay by less than 0.034 ms relative to uniform flow. The local peak grew by 2.01–2.32 m/s, largely set by the prescribed 1.5 multiplier. Holding profile fixed, raising ε from 0 to 0.08 reduced output by 0.36–1.42 dB, shortened delay by 0.05–1.81 ms and lowered peak velocity by 0.29–1.24 m/s. The largest sampled peak was 14.34 m/s at the 120 Hz upper endpoint for the 25 L dual 8 inch line without added edge resistance. These cases do not establish an audible noise threshold.
+
+The five uniform baselines reproduced the prior slot results at 33 Hz. The largest normalized radiation difference from the independent polar integration was 4.38e-12. The largest normalized complex change from 128 to 256 duct sections was 3.50e-5 and the independent RK4 discrepancy was at most 1.11e-5. Fine phase steps differed by less than 0.000013 ms in group delay. The raw traces retain complex outlet flow, impedance and pressure, limited mean RMS velocity and local peak magnitude at all 401 bins. M2 holdout and hardware acceptance remain pending.

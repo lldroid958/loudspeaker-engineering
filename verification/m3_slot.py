@@ -46,6 +46,23 @@ def radiation_checks(cfg, checks):
         raise ValueError("Active radiation load")
 
 
+def trace(cfg, checks):
+    result = model.solve(cfg, checks, ("tapered_line",))
+    driver = result["imported"]["si"]
+    rows = result["loads"]["tapered_line"]
+    delay = sensitivity.delay_check(cfg, driver, rows, checks)
+    omega = math.tau*np.array(cfg["grid_hz"])
+    for row, z in zip(rows, model.outlet_impedance(cfg, omega)):
+        scale = row["max_v_rms"]/driver["drive"]
+        row["limited_outlet_m_s"] = scale*row["secondary_m3_s"]/cfg["outlet_m2"]
+        row["outlet_pa_s_m3"] = complex(z)
+    point = rows[cfg["grid_hz"].index(33)]
+    return dict(
+        acoustics=cfg, rows=rows, spl_33_db=20*math.log10(point["max_pa"]/20e-6),
+        delay_33_ms=1000*delay, velocity_33_m_s=abs(point["limited_outlet_m_s"]),
+        voltage_33_v=point["max_v_rms"], limit_33=point["limit"])
+
+
 def solve(config, history):
     if config != sensitivity.fixture():
         raise ValueError("Missing or altered folded-line inputs")
@@ -61,20 +78,7 @@ def solve(config, history):
             for shape, cfg in pair.items():
                 checks = []
                 history.append(dict(case=name, variant=variant, shape=shape, checks=checks))
-                result = model.solve(cfg, checks, ("tapered_line",))
-                driver = result["imported"]["si"]
-                rows = result["loads"]["tapered_line"]
-                delay = sensitivity.delay_check(cfg, driver, rows, checks)
-                omega = math.tau*np.array(cfg["grid_hz"])
-                for row, z in zip(rows, model.outlet_impedance(cfg, omega)):
-                    scale = row["max_v_rms"]/driver["drive"]
-                    row["limited_outlet_m_s"] = scale*row["secondary_m3_s"]/cfg["outlet_m2"]
-                    row["outlet_pa_s_m3"] = complex(z)
-                point = rows[cfg["grid_hz"].index(33)]
-                cases[name][variant][shape] = dict(
-                    acoustics=cfg, rows=rows, spl_33_db=20*math.log10(point["max_pa"]/20e-6),
-                    delay_33_ms=1000*delay, velocity_33_m_s=abs(point["limited_outlet_m_s"]),
-                    voltage_33_v=point["max_v_rms"], limit_33=point["limit"])
+                cases[name][variant][shape] = trace(cfg, checks)
     return dict(imported=dict(warnings=[]), reference=model.REFERENCE, cases=cases, convergence=history)
 
 

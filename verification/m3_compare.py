@@ -28,7 +28,8 @@ def fixture(litres=40):
                 line_length_m=1.6, entrance_m=0, plenum_m3=0,
                 inlet_m2=0.035*scale, outlet_m2=0.015*scale,
                 sections=[32, 64, 128, 256], reference_steps=512, bends=[],
-                bend_resistance=0, radiation_factor=0, end_correction_radii=0, slot_width_m=0)
+                bend_resistance=0, radiation_factor=0, end_correction_radii=0, slot_width_m=0,
+                slot_profile=0, edge_resistance=0)
 
 
 def dependencies():
@@ -56,7 +57,10 @@ def validate(config):
         if key in ("grid_hz", "reference", "sections", "reference_steps"):
             if value != expected[key]:
                 raise ValueError("Invalid grid, timing or refinement schedule")
-        elif key in ("entrance_m", "plenum_m3", "bend_resistance", "radiation_factor", "slot_width_m",
+        elif key == "slot_profile":
+            if not -0.5 <= m2.number(value) <= 1:
+                raise ValueError("Invalid slot profile")
+        elif key in ("entrance_m", "plenum_m3", "bend_resistance", "radiation_factor", "slot_width_m", "edge_resistance",
                      "end_correction_radii"):
             m2.number(value, 0)
         elif key == "bends":
@@ -79,6 +83,8 @@ def validate(config):
                                           for k in (*m2.REQUIRED, "Sd", "Xmax", "drive"))):
         raise ValueError("Incomplete or inconsistent synthetic driver")
     volume = config["air_m3"]
+    if (config["edge_resistance"] or config["slot_profile"]) and not config["slot_width_m"]:
+        raise ValueError("Slot geometry required")
     if config["slot_width_m"]:
         width = config["slot_width_m"]
         if config["radiation_factor"] or config["end_correction_radii"]:
@@ -154,26 +160,54 @@ def unit_quadrature(order):
     return (nodes+1)/2, weights/2
 
 
+def slot_overlap(offset, profile):
+    """Normalized height autocorrelation at separation offset, integrated exactly for a quadratic."""
+    span = 1-offset
+    nodes, weights = unit_quadrature(3)
+    y = span[..., None]*nodes
+    def shape(x):
+        return 1 + profile*(6*x*(1-x)-1)
+    return span*np.sum(weights*shape(y)*shape(y+offset[..., None]), axis=-1)
+
+
 def slot_impedance(cfg, omega, order=32, polar=False):
-    """Baffled uniform rectangle, aperture-averaged Rayleigh integral per volume flow."""
+    """Baffled rectangular Rayleigh load projected onto the prescribed velocity profile."""
     width = cfg["slot_width_m"]
     height = cfg["outlet_m2"]/width
     t, weights = unit_quadrature(order)
     k = omega/cfg["c_m_s"]
     integral = np.zeros_like(k, complex)
     # Four symmetric quadrants of the separation rectangle. Split each at its diagonal.
-    for a, b in ((width, height), (height, width)):
+    profile = cfg["slot_profile"]
+    for swapped, (a, b) in enumerate(((width, height), (height, width))):
         if polar:
             angle = math.atan2(b, a)
             for theta, weight in zip(angle*t, angle*weights):
                 reach = a/math.cos(theta)
                 radius = reach*t
                 overlap = (a-radius*math.cos(theta))*(b-radius*math.sin(theta))
+                if profile:
+                    x, y = radius*math.cos(theta), radius*math.sin(theta)
+                    if swapped:
+                        x, y = y, x
+                    overlap = (width-x)*height*slot_overlap(y/height, profile)
                 kernel = np.exp(-1j*k[:, None]*radius)
                 integral += weight*reach*np.sum(kernel*(weights*overlap), axis=1)
         else:
             # x = a*s, y = b*s*t. The Jacobian cancels the 1/r singularity.
             distance = np.hypot(a, b*t)
+            if profile:
+                # Integrate the weighted moments after removing the singularity.
+                s = t[:, None]
+                x, y = (s*t, s) if swapped else (s, s*t)
+                overlap = (1-x)*slot_overlap(y, profile)
+                radial_weights = weights[:, None]*weights*overlap/distance
+                radius = s*distance
+                term = np.ones_like(k, complex)
+                for n in range(16):
+                    integral += term*(a*b)**2*np.sum(radial_weights*radius**n)
+                    term *= -1j*k/(n+1)
+                continue
             term = np.ones_like(k, complex)
             for n in range(16):
                 radial = 1/((n+1)*(n+2)) - t/((n+2)*(n+3))
@@ -185,7 +219,7 @@ def slot_impedance(cfg, omega, order=32, polar=False):
 def outlet_impedance(cfg, omega):
     """Radiation load in pressure per volume flow."""
     if cfg["slot_width_m"]:
-        return slot_impedance(cfg, omega)
+        return slot_impedance(cfg, omega) + cfg["edge_resistance"]*cfg["density_kg_m3"]*cfg["c_m_s"]/cfg["outlet_m2"]
     rho, c = cfg["density_kg_m3"], cfg["c_m_s"]
     area = cfg["outlet_m2"]
     radius = math.sqrt(area/math.pi)

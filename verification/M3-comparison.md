@@ -228,3 +228,33 @@ Each cell gives limited SPL in dB followed by group delay in ms at 33 Hz. Delay 
 Relative to the matched straight lines, β = 0.02 reduced output by 0.09–0.49 dB and changed delay by +0.004 to +0.289 ms. At β = 0.08 output fell by 0.38–1.90 dB and delay changed by −1.65 to +0.43 ms. Holding geometry and resistance constant, replacing the ideal outlet with either radiation proxy changed output by −0.01 to +0.39 dB and shortened delay by 0.03–1.03 ms.
 
 The largest normalized complex change from 128 to 256 sections was 4.51e-5. RK4 step doubling changed the response by at most 3.98e-10 and the final cascade differed from RK4 by at most 1.50e-5. Delay checks compare the 0.25 Hz grid derivative to independent RK4 central differences with 0.025 and 0.0025 Hz offsets. The new delay gates allow 0.1 ms grid error and 0.001 ms between fine estimates to resolve sub-millisecond changes. The largest fine-step difference was 0.000028 ms. The table uses the finest estimate. Hardware acceptance and the M2 independent holdout remain pending.
+
+## Rectangular slot radiation
+
+Run `python verification/m3_slot.py` offline. The manifest and raw complex traces under `runs/m3-slot` cover five folded lines, three bend resistances and two matched outlet models. The comparison uses the preceding half-space circular approximation (F = 2, E = 0.85) and a uniformly moving rectangular aperture in an infinite rigid baffle. Both use the same 1.6 m line, chamber, air volume, slot area, 10 V RMS ceiling per driver and 4 mm peak stroke. Only the terminal impedance changes. The shared 1 m full-space source sum and timing reference are retained.
+
+The aperture average of the Rayleigh integral gives pressure per unit volume flow. For width w, height h and area S, integrate (w − x)(h − y) exp(−jkr)/r over positive separations up to w and h, with r = hypot(x,y). Multiply by 2jρω/(πS²) for all four quadrants. Splitting at the diagonal cancels the singularity in transformed coordinates. The calculation integrates 16 exponential terms radially and uses Gauss quadrature for the other coordinate. The model requires k times the aperture diagonal ≤ 1. An independent polar integration uses the full complex exponential.
+
+At 33 Hz every pair reached the voltage ceiling. Each cell compares circle → slot. Group delay includes flight time. Velocity is the magnitude of complex RMS volume flow divided by area at the allowed voltage. The raw traces store this complex velocity and outlet impedance at every bin.
+
+| Pair | Air | Slot mm | β | SPL dB | Delay ms | Velocity m/s RMS |
+|---|---:|---|---:|---:|---:|---:|
+| 6.5 | 25 L | 215 × 30.9 | 0 | 87.112 → 87.113 | 8.526 → 8.573 | 3.581 → 3.614 |
+| 6.5 | 25 L | 215 × 30.9 | 0.02 | 86.918 → 86.914 | 8.691 → 8.737 | 3.499 → 3.530 |
+| 6.5 | 25 L | 215 × 30.9 | 0.08 | 86.325 → 86.309 | 8.911 → 8.948 | 3.236 → 3.259 |
+| 6.5 | 40 L | 215 × 57.0 | 0 | 91.747 → 91.746 | 14.797 → 14.905 | 3.965 → 3.993 |
+| 6.5 | 40 L | 215 × 57.0 | 0.02 | 91.322 → 91.313 | 14.656 → 14.747 | 3.773 → 3.796 |
+| 6.5 | 40 L | 215 × 57.0 | 0.08 | 90.140 → 90.114 | 13.858 → 13.903 | 3.261 → 3.274 |
+| 8 | 25 L | 255 × 17.9 | 0 | 86.224 → 86.221 | 6.594 → 6.608 | 2.995 → 3.026 |
+| 8 | 25 L | 255 × 17.9 | 0.02 | 86.133 → 86.127 | 6.687 → 6.701 | 2.962 → 2.991 |
+| 8 | 25 L | 255 × 17.9 | 0.08 | 85.844 → 85.831 | 6.862 → 6.876 | 2.836 → 2.860 |
+| 8 | 40 L | 255 × 39.9 | 0 | 90.457 → 90.458 | 9.974 → 10.033 | 3.233 → 3.266 |
+| 8 | 40 L | 255 × 39.9 | 0.02 | 90.226 → 90.220 | 10.066 → 10.120 | 3.146 → 3.176 |
+| 8 | 40 L | 255 × 39.9 | 0.08 | 89.538 → 89.517 | 10.067 → 10.104 | 2.878 → 2.899 |
+| 8 | 60 L | 255 × 69.3 | 0 | 94.313 → 94.302 | 16.011 → 16.107 | 3.500 → 3.525 |
+| 8 | 60 L | 255 × 69.3 | 0.02 | 93.856 → 93.837 | 15.682 → 15.756 | 3.319 → 3.339 |
+| 8 | 60 L | 255 × 69.3 | 0.08 | 92.616 → 92.579 | 14.507 → 14.532 | 2.849 → 2.860 |
+
+The slot changed output by −0.037 to +0.001 dB, increased delay by 0.013–0.108 ms and increased mean velocity by 0.011–0.033 m/s. The digits show numerical differences. The comparison includes both the aperture shape and the low-frequency approximation in the circular baseline. It omits nonuniform flow, finite cabinet diffraction, edge turbulence, mutual radiation and nonlinear compression. Local peak velocity and audible flow noise remain unknown.
+
+The normalized impedance differences at orders 8 to 16 and 16 to 32 were below 0.001 and 1e-6 respectively. The order-32 result agreed with independent order-64 polar integration within 4.30e-12. These new quadrature gates keep terminal error below the existing line comparison budget. Across 401 frequencies the largest 128 to 256 section change was 4.48e-5 and the final cascade differed from RK4 by at most 1.42e-5. Fine delay estimates agreed within 0.000028 ms. The M2 holdout and hardware acceptance remain pending.

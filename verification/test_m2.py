@@ -9,6 +9,15 @@ import m2
 
 
 class ZmaTests(unittest.TestCase):
+    def test_frequency_weighted_rms(self):
+        # Squared error is linear in Hz, so the exact mean is the endpoint average.
+        for grid in ([1, 2, 9], [1, 3, 5, 7, 9]):
+            self.assertAlmostEqual(m2.frequency_weighted_rms(grid, [math.sqrt(f) for f in grid]),
+                                   math.sqrt(5))
+        for grid, errors in [([1, 2], [1]), ([1, 1], [1, 2]), ([1, 2], [1, math.nan])]:
+            with self.assertRaises(ValueError):
+                m2.frequency_weighted_rms(grid, errors)
+
     def test_comments_and_phase(self):
         text = "  * header\r\n; Hz ohm deg\n\n20 2 0\n  ; note\n20.5 2e0 +60\n21 2 -60"
         rows = m2.parse_zma(text, [20, 20.5, 21])

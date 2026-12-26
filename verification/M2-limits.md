@@ -21,4 +21,4 @@ For a holdout, request the Sample 2 free-air sweep at 1 V with its device ID, vo
 
 The [Dayton 8MB200N-8 Test Bench report](https://audioxpress.com/article/test-bench-the-8mb200n-8-midbass-from-dayton-audio-s-pro-sound-odeum-product-line) has the same export gap. [HiFiCompass](https://hificompass.com/en/speakers/measurements/purifi/purifi-ptt65m08-nfa-01a) lists no ZMA download for the Purifi PTT6.5M08-NFA-01A. [Speakerbench](https://speakerbench.com/manual/) offers an unweighted ZMA for testing its app, but the accompanying fit uses that sweep. The manual provides no independent held-out unit for that fit.
 
-No trace was imported or scored. The current comparison code reports maximum relative error and absolute residual statistics. Relative RMS and uncertainty scoring remain proposed additions.
+The [exploratory Purifi study](M2-sensitivity.md) reports frequency-weighted relative RMS and maximum sampled error. The proposed limits remain 5% and 9%. The study uses a logarithmic grid with insufficient resolution for the proposed formal check. Uncertainty scoring and independent holdout evidence remain pending.

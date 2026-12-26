@@ -127,6 +127,20 @@ def impedance(p, hz):
     return z
 
 
+def frequency_weighted_rms(grid_hz, errors):
+    """Trapezoidal mean square over the sampled span in Hz, without extrapolation."""
+    if len(grid_hz) != len(errors) or len(grid_hz) < 2:
+        raise ValueError("Expected one error per frequency and at least two points")
+    frequencies = [number(f) for f in grid_hz]
+    if frequencies[0] <= 0 or any(a >= b for a, b in zip(frequencies, frequencies[1:])):
+        raise ValueError("Expected positive increasing frequencies")
+    squares = [number(error, 0)**2 for error in errors]
+    integral = math.fsum((b - a) * (left + right) / 2
+                         for a, b, left, right in zip(frequencies, frequencies[1:],
+                                                      squares, squares[1:]))
+    return number(math.sqrt(integral / (frequencies[-1] - frequencies[0])))
+
+
 def compare(config, rows, driver):
     sample = config["held_out"]
     measured = import_driver(sample)
@@ -153,6 +167,8 @@ def compare(config, rows, driver):
         row.update(measured=z, residual=error, relative_error=number(abs(error) / abs(z)))
         residuals.append(abs(error))
     return dict(sample=measured, rms_ohm=number(math.hypot(*residuals) / math.sqrt(len(rows))),
+                weighted_rms_relative=frequency_weighted_rms(
+                    config["grid_hz"], [r["relative_error"] for r in rows]),
                 max_ohm=max(residuals), max_relative=max(r["relative_error"] for r in rows))
 
 

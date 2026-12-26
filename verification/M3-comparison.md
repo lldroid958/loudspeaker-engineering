@@ -154,3 +154,23 @@ All eleven clear the modeled constraints. Envelope depths include the vent proje
 | 8 | 60 L | 640 | 90.9 → 75.3 | 82.9 | 99.4 | 111.5 |
 
 The shorter paths increase low-frequency cancellation between front and outlet flows. The original 32 to 64 section comparison failed the 0.001 gate for all five lines, with errors from 0.00274 to 0.00719. Refining each segment to 256, 512, 1024 and 2048 sections kept the same thresholds. The largest normalized complex change was 1.14e-4 for 256 to 512 and 7.10e-6 for 1024 to 2048. Independent RK4 step doubling from 512 to 1024 differed by at most 3.99e-10. The final cascade differed from RK4 by at most 2.37e-6. The six lumped cases agreed with the independent matrix solve within 7.90e-16.
+
+## Plenum-fed alternatives for five tapered lines
+
+Run `python verification/m3_plenum.py` offline. One manifest and raw trace file under `runs/m3-plenum` contain all five original direct-feed cases and ten alternatives. The [layout assumptions](../designs/reference-monitor-01/m3-plenum.json) use straight ducts. The original lines failed the direct opening check and serve as acoustic references. The plenum lets both woofers feed a smaller centered throat. No folds or bend corrections were used.
+
+The plenum occupies the full baffle width and height. Its depth is the driver depth plus 20 mm, leaving exactly the minimum rear clearance. Net chamber air is 7.2965 L for the 6.5 inch pair and 12.8435 L for the 8 inch pair after driver and structural displacement. The balance of each 25, 40 or 60 L budget feeds a linear taper of constant width. The duct starts at the inner rear face and includes the rear panel thickness. The two alternatives scale either both end areas or the path length by the fraction of net air remaining after the chamber. The chamber stores flow in parallel with the duct, adding jωVp/(ρc²) to the inlet volume flow for chamber pressure p and air volume V. This compact approximation omits throat inertance, chamber modes, loss and outlet radiation feedback.
+
+All ten layouts pass the modeled opening and clearance checks conditionally. The original 1.6 m path requires an exterior depth of 1,728 mm for the 6.5 inch pair and 1,748 mm for the 8 inch pair. External width and height are 251 × 446 mm and 291 × 526 mm respectively. The shorter variants reduce depth as shown. Outlet dimensions, acoustic loss, supports, actual basket clearance and desk fit need verification. The narrowest outlet is 17.9 mm high for the 25 L, 8 inch fixed-length case.
+
+| Pair | Air | Original SPL | 1.6 m path SPL | Change | Fixed areas SPL | Change | Shorter path | Shorter exterior depth |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 6.5 | 25 L | 87.04 | 87.10 | +0.06 | 84.53 | −2.51 | 1.133 m | 1,261 mm |
+| 6.5 | 40 L | 87.59 | 91.65 | +4.06 | 85.88 | −1.71 | 1.308 m | 1,436 mm |
+| 8 | 25 L | 85.74 | 86.21 | +0.47 | 84.05 | −1.69 | 0.778 m | 926 mm |
+| 8 | 40 L | 89.64 | 90.43 | +0.79 | 87.44 | −2.20 | 1.086 m | 1,234 mm |
+| 8 | 60 L | 90.92 | 94.13 | +3.21 | 88.85 | −2.07 | 1.258 m | 1,406 mm |
+
+All levels and differences are dB at 33 Hz, 1 m full space, with 10 V RMS per driver and 4 mm peak excursion ceilings. Differences use unrounded predictions. At 33 Hz every fixed-length case reached the voltage ceiling. Every fixed-area case was cone-limited. The 6.5 inch 40 L and 8 inch 60 L originals were also cone-limited. This comparison uses the original direct-feed predictions as the baseline.
+
+The full 401-bin sweep passed all original numerical gates. Across the fifteen runs, the largest normalized complex changes were 7.14e-4, 1.79e-4 and 4.46e-5 for successive section doublings from 32 to 256. The largest independent RK4 step-doubling difference was 3.98e-10 and the largest cascade versus RK4 difference was 1.49e-5. A separate pointwise pressure and flow balance test for the 25 L, 8 inch fixed-length case required 4096 sections to meet 1e-4 relative tolerance near nulls. The 256-section results use the original peak-normalized convergence criterion. M2 holdout and hardware acceptance remain pending.

@@ -1,0 +1,6 @@
+{
+  "source": "Synthetic M3 plenum layouts, revision 1",
+  "feed": "Full baffle chamber and centered rectangular throat",
+  "path": "Straight, constant internal width, linear height taper",
+  "variants": ["fixed_length", "fixed_areas"]
+}

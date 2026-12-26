@@ -24,7 +24,8 @@ def fixture(litres=40):
                 duct_area_m2=0.004, duct_length_m=0.25, effective_length_m=0.30,
                 radiator_area_m2=0.025, radiator_mass_kg=0.31,
                 radiator_compliance_m_N=0.001, radiator_loss_N_s_m=2,
-                line_length_m=1.6, entrance_m=0, inlet_m2=0.035*scale, outlet_m2=0.015*scale,
+                line_length_m=1.6, entrance_m=0, plenum_m3=0,
+                inlet_m2=0.035*scale, outlet_m2=0.015*scale,
                 sections=[32, 64, 128, 256], reference_steps=512)
 
 
@@ -53,7 +54,7 @@ def validate(config):
         if key in ("grid_hz", "reference", "sections", "reference_steps"):
             if value != expected[key]:
                 raise ValueError("Invalid grid, timing or refinement schedule")
-        elif key == "entrance_m":
+        elif key in ("entrance_m", "plenum_m3"):
             m2.number(value, 0)
         elif key != "driver":
             m1.positive(m2.number(value))
@@ -66,7 +67,7 @@ def validate(config):
     volume = config["air_m3"]
     duct = config["duct_area_m2"] * config["duct_length_m"]
     line = (config["line_length_m"] * (config["inlet_m2"] + config["outlet_m2"]) / 2
-            + config["entrance_m"] * config["inlet_m2"])
+            + config["entrance_m"] * config["inlet_m2"] + config["plenum_m3"])
     if (duct >= volume or config["effective_length_m"] < config["duct_length_m"]
             or config["inlet_m2"] <= config["outlet_m2"]
             or not math.isclose(line, volume, rel_tol=1e-12)):
@@ -110,6 +111,9 @@ def line_boundary(cfg, omega, count, independent=False):
     if cfg["entrance_m"]:
         p, u = propagate(omega, count, independent, cfg["entrance_m"],
                          inlet, inlet, rho, c, p, u)
+    # A compact plenum stores volume flow in parallel with the line inlet.
+    if cfg["plenum_m3"]:
+        u = u + 1j * omega * cfg["plenum_m3"] * p / (rho * c**2)
     return p, u
 
 

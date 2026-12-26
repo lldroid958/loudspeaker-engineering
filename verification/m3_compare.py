@@ -12,17 +12,19 @@ LOADS = ("sealed", "vented", "passive_radiator", "tapered_line")
 REFERENCE = "exp(+jωt), RMS, both terminals at t=0, outward flow, 1 m full space"
 
 
-def fixture():
+def fixture(litres=40):
+    volume = m1.volume(litres, "L")
+    scale = volume / 0.04
     driver = m2.fixture()["driver"]
     driver["source"] = "verification/m3_compare.py:fixture, adapted from M2"
     for name, value, unit in [("Sd", 150, "cm²"), ("Xmax", 4, "mm"), ("drive", 10, "V RMS")]:
         driver["parameters"][name] = dict(value=value, unit=unit, uncertainty=0)
     return dict(driver=driver, grid_hz=[i / 4 for i in range(80, 481)],
-                reference=REFERENCE, c_m_s=343, density_kg_m3=1.2, air_m3=0.04,
+                reference=REFERENCE, c_m_s=343, density_kg_m3=1.2, air_m3=volume,
                 duct_area_m2=0.004, duct_length_m=0.25, effective_length_m=0.30,
                 radiator_area_m2=0.025, radiator_mass_kg=0.31,
                 radiator_compliance_m_N=0.001, radiator_loss_N_s_m=2,
-                line_length_m=1.6, inlet_m2=0.035, outlet_m2=0.015,
+                line_length_m=1.6, inlet_m2=0.035*scale, outlet_m2=0.015*scale,
                 sections=[32, 64, 128, 256], reference_steps=512)
 
 
@@ -31,7 +33,8 @@ def dependencies():
 
 
 def metadata(config):
-    return dict(source_ids=["docs/03-acoustic-theory.md", "verification/m3_compare.py:fixture"],
+    return dict(source_ids=["docs/03-acoustic-theory.md", "verification/m3_compare.py:fixture",
+                            "designs/reference-monitor-01/README.md: exploratory air volumes"],
                 uncertainty="exact synthetic inputs, physical uncertainty unknown",
                 validity="20–120 Hz, linear plane waves and compact monopoles",
                 solver="coupled pair, lumped loads and midpoint duct cascade",

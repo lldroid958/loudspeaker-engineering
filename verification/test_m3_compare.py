@@ -2,12 +2,36 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+import xml.etree.ElementTree as ET
 
 import m1
 import m3_compare as comparison
+import m3_sweep
 
 
 class ComparisonTests(unittest.TestCase):
+    def test_volume_sweep(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            index = json.loads(m3_sweep.run(root).read_bytes())
+            self.assertEqual(set(index["runs"]), {"25", "40", "60"})
+            for litres, entry in index["runs"].items():
+                folder = root / entry["run_id"]
+                manifest = json.loads((folder / "manifest.json").read_bytes())
+                self.assertEqual(manifest["inputs"]["air_m3"], int(litres)/1000)
+                self.assertEqual(manifest["status"], "pass")
+                chart = (folder / "comparison.svg").read_bytes()
+                self.assertEqual(m1.digest(chart), entry["chart_sha256"])
+                curves = ET.fromstring(chart).findall(".//{*}polyline")
+                self.assertEqual(len(curves), 25)
+                self.assertTrue(all(len(c.get("points").split()) == 401 for c in curves))
+                data = json.loads((folder / "raw.json").read_bytes())
+                for rows in data["loads"].values():
+                    for row in rows:
+                        stroke = max(row["cone_peak_m"], row["radiator_peak_m"] or 0)
+                        self.assertLessEqual(stroke * row["max_v_rms"]/10, 0.004000000001)
+                        self.assertTrue(0 < row["max_v_rms"] <= 10)
+
     def test_limits_and_reference(self):
         config = comparison.fixture()
         with TemporaryDirectory() as directory:

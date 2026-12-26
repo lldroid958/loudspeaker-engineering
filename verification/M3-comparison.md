@@ -290,3 +290,50 @@ Peak velocity is the largest local sinusoidal amplitude over height and time, ca
 All 45 cases reached the 10 V ceiling at 33 Hz. Without added edge resistance the two nonuniform shapes changed output by less than 0.03 dB and delay by less than 0.034 ms relative to uniform flow. The local peak grew by 2.01–2.32 m/s, largely set by the prescribed 1.5 multiplier. Holding profile fixed, raising ε from 0 to 0.08 reduced output by 0.36–1.42 dB, shortened delay by 0.05–1.81 ms and lowered peak velocity by 0.29–1.24 m/s. The largest sampled peak was 14.34 m/s at the 120 Hz upper endpoint for the 25 L dual 8 inch line without added edge resistance. These cases do not establish an audible noise threshold.
 
 The five uniform baselines reproduced the prior slot results at 33 Hz. The largest normalized radiation difference from the independent polar integration was 4.38e-12. The largest normalized complex change from 128 to 256 duct sections was 3.50e-5 and the independent RK4 discrepancy was at most 1.11e-5. Fine phase steps differed by less than 0.000013 ms in group delay. The raw traces retain complex outlet flow, impedance and pressure, limited mean RMS velocity and local peak magnitude at all 401 bins. M2 holdout and hardware acceptance remain pending.
+
+## Velocity-dependent edge loss
+
+Run `python verification/m3_nonlinear.py` offline. The manifest and raw traces under `runs/m3-nonlinear` contain 75 single-tone sweeps. Each of the five folded geometries retains its net air, 1.6 m path, β = 0.08 bend resistance, three prescribed height profiles, 10 V RMS per driver and 4 mm peak stroke limit.
+
+The [synthetic calibration](../designs/reference-monitor-01/m3-nonlinear.json) matches the preceding linear edge pressure drop at 5 m/s peak area-mean velocity. For instantaneous area-mean velocity v the assumed pressure drop is (3π/8) ερc v|v| / (5 m/s). The fundamental component gives effective resistance ερc/S times peak area-mean speed divided by 5 m/s. This lumped model uses the mean speed for dissipation and the prescribed profile for radiation and local peak reporting. Real loss coefficients, harmonic feedback, vortex shedding and noise remain unknown.
+
+For fixed unit outlet flow the linear network variables are affine in terminal resistance. Bisection solves for the flow amplitude where voltage or excursion first reaches its ceiling. The solve updates resistance at each trial drive. All 33 Hz cases were voltage-limited. Group delay is the phase slope of the fundamental at fixed 10 V, including the 1 m flight time. The trace arrays contain the 401 grid points followed by the four phase probes at 33 ± 0.025 and 33 ± 0.0025 Hz. Complex quantities use the original RMS terminal reference.
+
+Each cell shows linear → quadratic predictions at 33 Hz. Peak is the local sinusoidal peak in m/s. The last column gives the maximum local peak for the quadratic model on the sampled 20–120 Hz grid.
+
+| Pair | Air | Profile | ε | SPL dB | Delay ms | Peak m/s | Band peak m/s at Hz |
+|---|---:|---|---:|---:|---:|---:|---|
+| 6.5 | 25 | center | 0.02 | 86.114 → 86.134 | 8.886 → 8.856 | 6.692 → 6.713 | 9.005 at 24.5 |
+| 6.5 | 25 | center | 0.08 | 85.590 → 85.698 | 8.644 → 8.578 | 6.117 → 6.240 | 7.764 at 24 |
+| 6.5 | 25 | edge | 0.02 | 86.107 → 86.127 | 8.898 → 8.868 | 6.708 → 6.729 | 8.972 at 24.75 |
+| 6.5 | 25 | edge | 0.08 | 85.581 → 85.688 | 8.652 → 8.585 | 6.129 → 6.252 | 7.771 at 24 |
+| 6.5 | 25 | uniform | 0.02 | 86.108 → 86.128 | 8.896 → 8.866 | 4.470 → 4.484 | 5.984 at 24.5 |
+| 6.5 | 25 | uniform | 0.08 | 85.583 → 85.690 | 8.650 → 8.584 | 4.085 → 4.166 | 5.180 at 24 |
+| 6.5 | 40 | center | 0.02 | 89.750 → 89.793 | 13.465 → 13.446 | 6.576 → 6.615 | 7.209 at 29.5 |
+| 6.5 | 40 | center | 0.08 | 88.780 → 89.027 | 12.317 → 12.437 | 5.699 → 5.922 | 6.316 at 29 |
+| 6.5 | 40 | edge | 0.02 | 89.725 → 89.767 | 13.496 → 13.476 | 6.597 → 6.636 | 7.221 at 29.5 |
+| 6.5 | 40 | edge | 0.08 | 88.751 → 88.996 | 12.329 → 12.448 | 5.713 → 5.936 | 6.322 at 29 |
+| 6.5 | 40 | uniform | 0.02 | 89.729 → 89.772 | 13.490 → 13.470 | 4.395 → 4.421 | 4.812 at 29.5 |
+| 6.5 | 40 | uniform | 0.08 | 88.757 → 89.002 | 12.326 → 12.446 | 3.807 → 3.955 | 4.214 at 29 |
+| 8 | 25 | center | 0.02 | 85.735 → 85.754 | 6.872 → 6.859 | 5.952 → 5.974 | 12.655 at 120 |
+| 8 | 25 | center | 0.08 | 85.474 → 85.551 | 6.824 → 6.787 | 5.628 → 5.730 | 10.072 at 120 |
+| 8 | 25 | edge | 0.02 | 85.732 → 85.752 | 6.875 → 6.861 | 5.961 → 5.983 | 12.659 at 120 |
+| 8 | 25 | edge | 0.08 | 85.471 → 85.547 | 6.826 → 6.788 | 5.635 → 5.737 | 10.074 at 120 |
+| 8 | 25 | uniform | 0.02 | 85.733 → 85.752 | 6.874 → 6.860 | 3.973 → 3.987 | 8.439 at 120 |
+| 8 | 25 | uniform | 0.08 | 85.471 → 85.548 | 6.825 → 6.788 | 3.756 → 3.823 | 6.716 at 120 |
+| 8 | 40 | center | 0.02 | 89.292 → 89.338 | 9.973 → 9.966 | 5.930 → 5.971 | 7.887 at 23.5 |
+| 8 | 40 | center | 0.08 | 88.683 → 88.879 | 9.560 → 9.594 | 5.372 → 5.556 | 6.848 at 22.75 |
+| 8 | 40 | edge | 0.02 | 89.281 → 89.327 | 9.986 → 9.978 | 5.947 → 5.988 | 7.896 at 23.5 |
+| 8 | 40 | edge | 0.08 | 88.670 → 88.865 | 9.567 → 9.600 | 5.385 → 5.568 | 6.851 at 22.75 |
+| 8 | 40 | uniform | 0.02 | 89.283 → 89.329 | 9.984 → 9.976 | 3.963 → 3.990 | 5.263 at 23.5 |
+| 8 | 40 | uniform | 0.08 | 88.673 → 88.868 | 9.565 → 9.599 | 3.588 → 3.711 | 4.567 at 22.75 |
+| 8 | 60 | center | 0.02 | 92.206 → 92.294 | 14.030 → 14.085 | 5.733 → 5.802 | 6.294 at 27.75 |
+| 8 | 60 | center | 0.08 | 91.196 → 91.569 | 12.733 → 13.078 | 4.948 → 5.237 | 5.557 at 27 |
+| 8 | 60 | edge | 0.02 | 92.169 → 92.256 | 14.045 → 14.099 | 5.751 → 5.819 | 6.294 at 27.75 |
+| 8 | 60 | edge | 0.08 | 91.156 → 91.528 | 12.729 → 13.076 | 4.959 → 5.249 | 5.555 at 27 |
+| 8 | 60 | uniform | 0.02 | 92.176 → 92.264 | 14.042 → 14.097 | 3.831 → 3.877 | 4.196 at 27.75 |
+| 8 | 60 | uniform | 0.08 | 91.164 → 91.536 | 12.730 → 13.076 | 3.305 → 3.498 | 3.704 at 27 |
+
+The 33 Hz area-mean peak stayed below the assumed matching speed, so the quadratic model reduced effective loss. At ε = 0.02 the SPL change was +0.019 to +0.088 dB. At ε = 0.08 it was +0.077 to +0.374 dB, delay changed by −0.067 to +0.347 ms and peak speed increased by 0.068 to 0.290 m/s. At 120 Hz the 25 L dual 8 inch edge-peaked case instead dropped from 10.904 to 10.074 m/s at ε = 0.08. That frequency is the sweep boundary.
+
+The 128, 256 and 512 section studies used the existing 0.001 normalized complex gate. The largest final change was 7.62e-6. The 1024-step independent RK4 and coupled matrix check at the solved impedance and drive differed by at most 2.61e-6. Tightening the dimensionless constraint residual from 1e-9 to 1e-10 changed results by at most 7.53e-10, below the new 1e-7 gate chosen to keep root error below section error. Fine phase estimates agreed within 0.000013 ms. Tests cover a sampled quadratic waveform, a closed-form resistive source, stroke limiting, invalid inputs and iteration exhaustion. The M2 holdout and hardware acceptance remain pending.

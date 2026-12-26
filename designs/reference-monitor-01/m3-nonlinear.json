@@ -1,0 +1,7 @@
+{
+  "source": "Synthetic M3 quadratic edge pressure drop, revision 1",
+  "reference_mean_peak_m_s": 5.0,
+  "residual": 1e-9,
+  "iterations": 64,
+  "delay_offsets_hz": [0.025, 0.0025]
+}

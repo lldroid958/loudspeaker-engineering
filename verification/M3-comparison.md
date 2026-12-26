@@ -118,3 +118,39 @@ The preceding three-volume table covers the 6.5 inch pair. The following table u
 | 60 L | Tapered line | 90.9 C | 96.5 V | 104.3 V | 103.6 V | 4.54 V at 20 Hz, cone |
 
 The 8 inch line cases show 128 to 256 section changes of 1.36e-5, 1.53e-5 and 1.93e-5 in ascending volume order. Their independent RK4 differences are 4.53e-6, 5.10e-6 and 6.45e-6. All six groups passed the original checks. Current and power are demands only. Amplifier, thermal and vent noise limits remain unknown. M2 independent holdout and hardware acceptance remain pending.
+
+## Alternative layouts for the eleven conflicts
+
+Run `python verification/m3_alternatives.py` offline. One manifest covers all eleven cases. The adjacent raw JSON includes the original fit, revised envelope, air volumes, complex traces, limits and convergence history. The [alternative assumptions](../designs/reference-monitor-01/m3-alternatives.json) use the same synthetic driver parameters, 10 V RMS per driver, 4 mm peak stroke and net air budgets as the original screen.
+
+- **Vents** start flush at the inner rear wall. The 250 mm duct spans the 18 mm panel and projects 232 mm behind it. The cabinet contains 24 or 39 L of cavity air and the duct contains 1 L. The duct wall is outside the cavity. All three meet the internal clearance test. Allow 303.4 mm behind the cabinet including one free bore diameter. The original 300 mm effective length is assumed. Real end corrections and outlet proximity need verification.
+- **Radiators** use a 245 mm internal width for the 205 mm flange and two 20 mm margins. Depth is recalculated with the same displacement and net air volume. All three clear the opposing woofer and stroke allowance. Vent and radiator predictions retain the same lumped acoustic inputs, so the revised packaging gives identical responses in this model.
+- **Lines** use the full internal baffle area as the rectangular entrance. The physical entrance depth is the driver depth plus 20 mm, giving 110 or 130 mm. Subtracting the driver and structural displacement leaves 7.2965 or 12.8435 L of entrance air. The model represents this as an equivalent uniform length at full area. The remaining air sets the length of a constant-width, linearly decreasing height taper to the original outlet area. Both cutouts fit the entrance. Each segment is propagated independently with an ideal pressure node at the outlet. The equivalent entrance neglects local scattering and actual obstructions.
+
+| Pair | Air | Loading | Envelope W × H × D, mm | Minimum drive ceiling per driver |
+|---|---:|---|---|---|
+| 6.5 | 25 L | Vented | 251 × 446 × 567 | 3.49 V at 22.5 Hz, cone |
+| 6.5 | 25 L | Passive radiator | 281 × 446 × 315 | 6.21 V at 20 Hz, radiator |
+| 6.5 | 40 L | Passive radiator | 281 × 446 × 464 | 8.52 V at 45.5 Hz, cone |
+| 6.5 | 60 L | Passive radiator | 281 × 446 × 663 | 7.50 V at 36.75 Hz, cone |
+| 8 | 25 L | Vented | 291 × 526 × 487 | 3.98 V at 20 Hz, cone |
+| 8 | 40 L | Vented | 291 × 526 × 607 | 3.87 V at 20 Hz, cone |
+| 6.5 | 25 L | Tapered line | 251 × 446 × 509 | 4.86 V at 20 Hz, cone |
+| 6.5 | 40 L | Tapered line | 251 × 446 × 780 | 4.77 V at 20 Hz, cone |
+| 8 | 25 L | Tapered line | 291 × 526 × 347 | 5.57 V at 20 Hz, cone |
+| 8 | 40 L | Tapered line | 291 × 526 × 554 | 5.48 V at 20 Hz, cone |
+| 8 | 60 L | Tapered line | 291 × 526 × 806 | 5.40 V at 20 Hz, cone |
+
+All eleven clear the modeled constraints. Envelope depths include the vent projection but exclude external free space. These are conditional results. Desk clearance, mounting hardware, tolerances, detailed structural displacement, radiation, thermal limits and noise remain open. No minimum SPL was imposed.
+
+### Changed line predictions
+
+| Pair | Air | Taper length, mm | 33 Hz before → after, dB | 40 Hz after | 63 Hz after | 100 Hz after |
+|---|---:|---:|---:|---:|---:|---:|
+| 6.5 | 25 L | 363 | 87.0 → 63.7 | 70.7 | 87.6 | 100.8 |
+| 6.5 | 40 L | 634 | 87.6 → 71.4 | 78.9 | 97.3 | 111.6 |
+| 8 | 25 L | 181 | 85.7 → 59.5 | 66.3 | 80.1 | 91.0 |
+| 8 | 40 L | 388 | 89.6 → 68.5 | 75.6 | 90.2 | 105.5 |
+| 8 | 60 L | 640 | 90.9 → 75.3 | 82.9 | 99.4 | 111.5 |
+
+The shorter paths increase low-frequency cancellation between front and outlet flows. The original 32 to 64 section comparison failed the 0.001 gate for all five lines, with errors from 0.00274 to 0.00719. Refining each segment to 256, 512, 1024 and 2048 sections kept the same thresholds. The largest normalized complex change was 1.14e-4 for 256 to 512 and 7.10e-6 for 1024 to 2048. Independent RK4 step doubling from 512 to 1024 differed by at most 3.99e-10. The final cascade differed from RK4 by at most 2.37e-6. The six lumped cases agreed with the independent matrix solve within 7.90e-16.

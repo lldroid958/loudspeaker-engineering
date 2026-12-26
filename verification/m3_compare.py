@@ -24,7 +24,7 @@ def fixture(litres=40):
                 duct_area_m2=0.004, duct_length_m=0.25, effective_length_m=0.30,
                 radiator_area_m2=0.025, radiator_mass_kg=0.31,
                 radiator_compliance_m_N=0.001, radiator_loss_N_s_m=2,
-                line_length_m=1.6, inlet_m2=0.035*scale, outlet_m2=0.015*scale,
+                line_length_m=1.6, entrance_m=0, inlet_m2=0.035*scale, outlet_m2=0.015*scale,
                 sections=[32, 64, 128, 256], reference_steps=512)
 
 
@@ -48,9 +48,13 @@ def validate(config):
     if config.keys() != expected.keys():
         raise ValueError("Missing or unexpected SI inputs")
     for key, value in config.items():
+        if key == "sections" and value == [256, 512, 1024, 2048]:
+            continue
         if key in ("grid_hz", "reference", "sections", "reference_steps"):
             if value != expected[key]:
                 raise ValueError("Invalid grid, timing or refinement schedule")
+        elif key == "entrance_m":
+            m2.number(value, 0)
         elif key != "driver":
             m1.positive(m2.number(value))
     driver = config["driver"]
@@ -61,7 +65,8 @@ def validate(config):
         raise ValueError("Incomplete or inconsistent synthetic driver")
     volume = config["air_m3"]
     duct = config["duct_area_m2"] * config["duct_length_m"]
-    line = config["line_length_m"] * (config["inlet_m2"] + config["outlet_m2"]) / 2
+    line = (config["line_length_m"] * (config["inlet_m2"] + config["outlet_m2"]) / 2
+            + config["entrance_m"] * config["inlet_m2"])
     if (duct >= volume or config["effective_length_m"] < config["duct_length_m"]
             or config["inlet_m2"] <= config["outlet_m2"]
             or not math.isclose(line, volume, rel_tol=1e-12)):
@@ -69,13 +74,9 @@ def validate(config):
     return imported
 
 
-def line_boundary(cfg, omega, count, independent=False):
-    """Inlet pressure and flow for unit outlet flow, integrating toward the driver."""
-    length = cfg["line_length_m"]
+def propagate(omega, count, independent, length, outlet, inlet, rho, c, p, u):
+    """Integrate one linear area segment from its downstream end."""
     dx = length / count
-    rho, c = cfg["density_kg_m3"], cfg["c_m_s"]
-    outlet, inlet = cfg["outlet_m2"], cfg["inlet_m2"]
-    p, u = np.zeros_like(omega, complex), np.ones_like(omega, complex)
     if independent:
         # Integrate the acoustic momentum and continuity equations directly.
         def derivative(x, pressure, flow):
@@ -96,6 +97,19 @@ def line_boundary(cfg, omega, count, independent=False):
             area = outlet + (inlet - outlet) * (index + 0.5) / count
             z = rho * c / area
             p, u = cosine*p + sine*z*u, cosine*u + sine*p/z
+    return p, u
+
+
+def line_boundary(cfg, omega, count, independent=False):
+    """Inlet pressure and flow for unit outlet flow, integrating toward the driver."""
+    rho, c = cfg["density_kg_m3"], cfg["c_m_s"]
+    inlet = cfg["inlet_m2"]
+    p, u = np.zeros_like(omega, complex), np.ones_like(omega, complex)
+    p, u = propagate(omega, count, independent, cfg["line_length_m"],
+                     cfg["outlet_m2"], inlet, rho, c, p, u)
+    if cfg["entrance_m"]:
+        p, u = propagate(omega, count, independent, cfg["entrance_m"],
+                         inlet, inlet, rho, c, p, u)
     return p, u
 
 
@@ -189,14 +203,16 @@ def rows(cfg, driver, omega, load, values):
     return result
 
 
-def solve(config, history):
+def solve(config, history, loads=LOADS):
+    if not loads or not set(loads).issubset(LOADS):
+        raise ValueError("Unknown loading")
     imported = validate(config)
     driver = imported["si"]
     grid = config["grid_hz"]
     omega = math.tau * np.array(grid)
     results = {}
     with np.errstate(all="raise"):
-        for load in LOADS:
+        for load in loads:
             line = load == "tapered_line"
             previous = None
             for count in config["sections"] if line else [0]:
@@ -211,11 +227,12 @@ def solve(config, history):
                 reference = finer
             compare(values, reference, grid, history, load + " independent", 0.0001 if line else 1e-10)
             results[load] = rows(config, driver, omega, load, values)
-        for group in zip(*results.values()):
-            common = min(row["max_pa"] for row in group)
-            for row in group:
-                row["common_pa"] = common
-                row["common_v_rms"] = driver["drive"] * common / abs(row["pressure_pa"])
+        if len(results) > 1:
+            for group in zip(*results.values()):
+                common = min(row["max_pa"] for row in group)
+                for row in group:
+                    row["common_pa"] = common
+                    row["common_v_rms"] = driver["drive"] * common / abs(row["pressure_pa"])
     return dict(imported=imported, reference=REFERENCE, convergence=history, loads=results)
 
 

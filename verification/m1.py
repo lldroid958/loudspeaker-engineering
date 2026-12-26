@@ -152,8 +152,11 @@ def environment_lock():
                 os=platform.system(), cpu=platform.machine(), dependencies=[])
 
 
-def cache_key(config):
-    return digest(encode([config, digest(Path(__file__).read_bytes()), environment_lock()]))
+def cache_key(config, model=None):
+    files = [digest(Path(__file__).read_bytes())]
+    if model is not None:
+        files.append(digest(Path(model.__file__).read_bytes()))
+    return digest(encode([config, files, environment_lock()]))
 
 
 def peak_resident_bytes():
@@ -176,7 +179,7 @@ def peak_resident_bytes():
     return counters.peak
 
 
-def read_cache(root, cached, key, config):
+def read_cache(root, cached, key, config, model=None):
     # The index only points to a completed run. Verify its manifest and raw bytes.
     index = json.loads(cached.read_bytes())
     source_id = index["run_id"]
@@ -194,15 +197,18 @@ def read_cache(root, cached, key, config):
             or manifest["output_sha256"]["raw.json"] != digest(raw)):
         raise ValueError("Invalid cache entry")
     result = json.loads(raw)
-    if (encode(result) != raw or result["convergence"] != manifest["convergence"]
-            or set(result["pressures"]) != set(config["cases"])
+    if encode(result) != raw or result["convergence"] != manifest["convergence"]:
+        raise ValueError("Invalid cached result")
+    if model is not None:
+        model.validate_result(config, result)
+    elif (set(result["pressures"]) != set(config["cases"])
             or any([row["hz"] for row in rows] != config["grid_hz"]
                    for rows in result["pressures"].values())):
         raise ValueError("Invalid cached result")
     return source_id, raw, result["convergence"]
 
 
-def run(root, config):
+def run(root, config, model=None):
     started = time.perf_counter()
     run_id = uuid.uuid4().hex
     folder = root / run_id
@@ -215,16 +221,16 @@ def run(root, config):
     tracemalloc.start()
     try:
         try:
-            key = cache_key(config)
+            key = cache_key(config, model)
         except (ValueError, TypeError):
             # Keep invalid numeric inputs identifiable without emitting nonstandard JSON.
             recorded_inputs = json.loads(json.dumps(config), parse_constant=str)
             raise
         cached = root / (key + ".json")
         if cached.exists():
-            source_id, raw, history = read_cache(root, cached, key, config)
+            source_id, raw, history = read_cache(root, cached, key, config, model)
         else:
-            raw = encode(solve(config, history))
+            raw = encode((solve if model is None else model.solve)(config, history))
         (folder / "raw.json").write_bytes(raw)
         checksums["raw.json"] = digest(raw)
     except (ValueError, ArithmeticError, KeyError, TypeError, OSError) as exc:
@@ -252,6 +258,11 @@ def run(root, config):
         status="failed" if failure else "pass", runtime_s=time.perf_counter()-started,
         peak_process_resident_bytes=peak_resident_bytes(),
         peak_traced_python_bytes=peak, output_sha256=checksums)
+    if model is not None:
+        manifest.update(model.metadata(recorded_inputs))
+        manifest["solver_sha256"] = digest(Path(model.__file__).read_bytes())
+        if failure is None:
+            manifest["warnings"].extend(json.loads(raw)["imported"]["warnings"])
     path = folder / "manifest.json"
     path.write_bytes(encode(manifest))
     if json.loads(path.read_bytes()) != manifest:

@@ -337,3 +337,19 @@ Each cell shows linear → quadratic predictions at 33 Hz. Peak is the local sin
 The 33 Hz area-mean peak stayed below the assumed matching speed, so the quadratic model reduced effective loss. At ε = 0.02 the SPL change was +0.019 to +0.088 dB. At ε = 0.08 it was +0.077 to +0.374 dB, delay changed by −0.067 to +0.347 ms and peak speed increased by 0.068 to 0.290 m/s. At 120 Hz the 25 L dual 8 inch edge-peaked case instead dropped from 10.904 to 10.074 m/s at ε = 0.08. That frequency is the sweep boundary.
 
 The 128, 256 and 512 section studies used the existing 0.001 normalized complex gate. The largest final change was 7.62e-6. The 1024-step independent RK4 and coupled matrix check at the solved impedance and drive differed by at most 2.61e-6. Tightening the dimensionless constraint residual from 1e-9 to 1e-10 changed results by at most 7.53e-10, below the new 1e-7 gate chosen to keep root error below section error. Fine phase estimates agreed within 0.000013 ms. Tests cover a sampled quadratic waveform, a closed-form resistive source, stroke limiting, invalid inputs and iteration exhaustion. The M2 holdout and hardware acceptance remain pending.
+
+## Independent passive-radiator tuning check
+
+Run `python verification/m3_tuning.py` offline. The manifest and complex responses under `runs/m3-tuning` cover both synthetic pairs with the original 10 V RMS per driver and 4 mm peak limits. The radiator has 0.31 kg mass M, 0.001 m/N suspension compliance C, 0.025 m² area S and 2 N s/m damping R. These are exact synthetic assumptions with unknown physical uncertainty.
+
+With the active cones stationary, a displacement x compresses the box by Sx. The restoring stiffness is K = 1/C + ρc²S²/V. The lossless mechanical reference is √(K/M)/(2π). Independently, bisection locates the zero of the acoustic network's injected flow per unit radiator flow with damping set to zero. With damping restored, the radiator-to-injected flow gain peaks at √(K/M − R²/(2M²))/(2π). A five-point derivative of the squared inverse gain locates this peak numerically. Both checks use the passive subsystem alone from 5 to 30 Hz.
+
+| Net air | Lossless tuning, Hz | Damped flow gain peak, Hz | Cone minimum bin, Hz, both sizes | SPL maximum bin, Hz, 6.5 / 8 inch |
+|---|---:|---:|---:|---:|
+| 25 L | 19.2381 | 19.2244 | 20 | 107.50 / 111.25 |
+| 40 L | 16.1851 | 16.1688 | 120 | 112.50 / 118.50 |
+| 60 L | 14.2083 | 14.1897 | 120 | 120 / 120 |
+
+Both pair sizes share the same passive subsystem. Every tuning frequency lies below the synthetic drivers' 20–120 Hz validity range. The last two columns show sampled extrema at 10 V on the coupled 0.25 Hz grid before stroke limiting. Endpoints indicate a band boundary. The raw rows include stroke-limited predictions. Verifying coupled behavior at tuning requires driver inputs valid below 20 Hz.
+
+Tightening the root tolerance from 1e-6 to 1e-7 Hz gave maximum errors of 4.16e-8 Hz for lossless tuning and 3.46e-8 Hz for the damped gain peak. The coupled response uses the existing independent matrix check. These results address the M3 passive tuning reference. Independent M2 holdout data and hardware correlation remain pending.

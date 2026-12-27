@@ -1,0 +1,7 @@
+{
+  "source": "M3 synthetic rear pair and matched tolerance screen revision 1",
+  "frame_mm": 260, "cutout_mm": 235, "depth_mm": 80, "displacement_L": 1,
+  "fraction": 0.05,
+  "corners": ["Mms", "Cms", "radiator_mass_kg", "radiator_compliance_m_N"],
+  "single": ["Re", "Bl", "Rms", "radiator_loss_N_s_m"]
+}

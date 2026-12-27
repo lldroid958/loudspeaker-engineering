@@ -1,0 +1,6 @@
+{
+  "source": "M3 synthetic fixed-area moving mass sensitivity, revision 1",
+  "count": 2,
+  "unit_area_cm2": 400,
+  "targets_hz": [33]
+}

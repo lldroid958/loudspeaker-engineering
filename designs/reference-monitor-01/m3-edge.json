@@ -1,0 +1,6 @@
+{
+  "source": "M3 synthetic height profiles and linear outlet loss, revision 1",
+  "bend_resistance": 0.08,
+  "profiles": {"uniform": 0, "center": 1, "edge": -0.5},
+  "edge_resistance": [0, 0.02, 0.08]
+}

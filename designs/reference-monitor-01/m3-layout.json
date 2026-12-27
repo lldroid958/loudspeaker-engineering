@@ -1,0 +1,17 @@
+{
+  "source": "Synthetic M3 packaging assumptions, revision 1",
+  "drivers": {
+    "6.5": {"frame_mm": 175, "cutout_mm": 145, "depth_mm": 90, "displacement_L": 0.7},
+    "8": {"frame_mm": 215, "cutout_mm": 185, "depth_mm": 110, "displacement_L": 1.2}
+  },
+  "wall_mm": 18,
+  "edge_mm": 20,
+  "gap_mm": 20,
+  "rear_clearance_mm": 20,
+  "structure_L": 1,
+  "electronics_L": 0,
+  "vent_wall_mm": 3,
+  "radiator_frame_mm": 205,
+  "radiator_depth_mm": 80,
+  "radiator_displacement_L": 0.6
+}

@@ -1,0 +1,7 @@
+{
+  "source": "Synthetic M3 folded plenum, revision 1",
+  "geometry": "Three horizontal legs, two vertical-plane semicircular returns, rear outlet",
+  "center_radius_mm": 115,
+  "end_allowance_mm": 230,
+  "minimum_gap_mm": 10
+}

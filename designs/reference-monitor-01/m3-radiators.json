@@ -1,0 +1,6 @@
+{
+  "source": "M3 synthetic radiator area and count sensitivity, revision 1",
+  "areas_cm2": [250, 400],
+  "counts": [1, 2],
+  "stroke_mm_per_radiator": 4
+}

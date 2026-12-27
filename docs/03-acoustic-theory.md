@@ -13,3 +13,9 @@ Set the baffle origin on the design axis, +x to listener right, +y up, +z toward
 5. **Summation.** Sum complex pressures before converting to dB. Two equal coherent in-phase pressures give +6.0206 dB. Reversing one cancels them. A 48-sample delay at 96 kHz gives 180° at 1 kHz.
 
 A linear model estimates response and required displacement. It cannot establish harmonic distortion, turbulence or thermal headroom from small-signal parameters alone.
+
+## Transmission line reference
+
+For a lossless uniform tube of length L (m) and area S (m²), let k = ω/c and Zc = ρc/S. With volume flow positive toward the mouth, a pressure-release termination gives input impedance Zin = j Zc tan(kL) in Pa·s/m³. The closed-open modes occur at (2n + 1)c/(4L) for integers n ≥ 0. Compare complex impedance away from poles and locate resonances separately. The first mode alone does not determine the system's lower band edge.
+
+Use this independent solution to check the [section model](08-transmission-line-design.md) before fitting losses or adding a radiation load.

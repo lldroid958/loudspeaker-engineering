@@ -10,7 +10,13 @@ Advance on evidence. M0 is under review. M1–M10 are planned.
 | M3A | Compare four loading types at equal constraints. Verify tuning against independent references and retain baseline predictions and rejection reasons. |
 | M3B | Optimize line length, taper, driver positions and damping. Demonstrate section and frequency convergence. |
 | M3C | Generate buildable folds. Recheck volumes, clearances and acoustic predictions against the straight model and an independent fold reference. |
-| M3D | Compare all feasible loading types across the three size scenarios. Pass the smallest viable and highest predicted headroom layouts to M4. |
+| M3D | Compare feasible loadings across all size scenarios. Retain the smallest viable and highest predicted headroom layouts plus alternatives where uncertainty could change the ranking. |
+| M3E | Map cavity modes, decay and rear pressure transfer through diaphragms and openings against a rectangular reference. |
+| M3F | Compare brace layouts, panels and materials using forced vibration and predicted radiated sound. |
+| M3G | Compare installed absorption treatments in every chamber against untreated controls. |
+| M3H | Screen port and line outlet tuning, velocity and leakage. Record flow risks and triggers for measured follow-up and selective CFD. |
+| M3I | Compare partitions and mounting schemes using acoustic and mechanical transfer between compartments. |
+| M3J | Recheck coupled finalists against CAD, limits and tolerances. Pass geometry and complex surface motion to M4 with unresolved risks. |
 | M4 | Generate baffle meshes, reproduce reference radiation and demonstrate refinement across crossover bands |
 | M5 | Demonstrate batch dry run, retry and cleanup. Require measured cost and accuracy before adopting a cloud backend. |
 | M6 | Compare optimized crossover with baseline on unseen directions and verify time-domain response |
@@ -19,7 +25,9 @@ Advance on evidence. M0 is under review. M1–M10 are planned.
 | M9 | Build one modular prototype, correlate measurements, revise the model and repeat on a withheld configuration |
 | M10 | Validate the final pair against A01–A09 and publish evidence with exceptions and comparison limits |
 
-M3 follows the [line study](08-transmission-line-design.md) and [design scenarios](../designs/reference-monitor-01/README.md). If no fold fits, document the constraint and continue M3D with the remaining options. If none qualify, review constraints before M4. Keep M3 local under the [compute policy](06-cloud-computing.md).
+M3 follows the [line study](08-transmission-line-design.md), [design scenarios](../designs/reference-monitor-01/README.md) and [enclosure study](09-enclosure-design.md). If no fold fits, document the constraint and continue M3D with the remaining options. If none qualify, review constraints before M4. Keep M3 local under the [compute policy](06-cloud-computing.md).
+
+M4 returns summed exterior responses and revised radiation loads to M3J. Repeat affected stages if the loading or ranking changes beyond numerical uncertainty. M8 reviews residual risks before prototype selection. M9 repeats the [enclosure diagnostics](05-verification-plan.md) on a withheld configuration.
 
 ## Measurement backlog
 

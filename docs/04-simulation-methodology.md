@@ -8,7 +8,7 @@
 4. Compute one complex response per independent source on a common frequency and angular grid. Keep passive boundary conditions fixed. Include port output with correct phase. Replace rigid piston assumptions near breakup with measured radiation. Cross-check overlapping bands before joining local and full models.
 5. Cache H[frequency, direction, source] in Pa/V. For a fixed linear system evaluate p = sum(H × applied voltage) including filters and delays. Recompute H when geometry, loading or boundary conditions change. Explore acoustic fourth-order Linkwitz–Riley targets initially. Check realized slopes and digital stability.
 6. Reject hard limit violations before ranking. Retain a Pareto set over coverage error, bass headroom, size, latency and cost. Repeat with measured tolerance distributions and preserve correlations. Report yield and worst cases on a held-out sample set. Label assumed perturbations as sensitivity studies.
-7. Escalate finalists to structural FEM for panel modes and forced response. Compare with accelerometer data. Use CFD only if vent measurements leave an unresolved issue. Fit thermal and nonlinear parameters on separate data from validation.
+7. Apply the [internal enclosure workflow](09-enclosure-design.md) before final exterior ranking. Screen locally with reduced models, then solve shortlisted cavities and structures with coupled acoustic and structural FEM. Check panel motion with accelerometers. Use CFD only if port or line outlet measurements leave an unresolved issue. Fit thermal and nonlinear parameters on separate data from validation.
 
 ## M3 enclosure runs
 

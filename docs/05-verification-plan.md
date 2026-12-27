@@ -24,6 +24,14 @@ For a [folded line](08-transmission-line-design.md), capture terminal impedance 
 
 Use the full system for A01 and A02. Check mouth noise and compression separately at the bass study frequencies. Keep these diagnostics distinct from A05 and A06 within their specified bands and from the broadband A07 test.
 
+## M9 · Internal enclosure diagnostics
+
+Freeze the [M3E–M3J predictions](09-enclosure-design.md), probe coordinates, sensor loading, drive levels, electrical terminations and comparison bands. With one channel driven at a time and then all together, record synchronized terminal voltage and current, internal pressures, panel and mount acceleration, cone and opening near fields and exterior pressure. Seal probe entries. Record channel delays, sensor noise floors and calibration uncertainty.
+
+Compare mode frequencies, spatial patterns, burst decay, panel velocity, chamber transfer and exterior response before EQ. For openings, measure flow where calibrated instrumentation permits, noise spectra and gain-normalized compression versus drive. Log air temperature, limiter state and thermal drift. Revisit M3H if unexplained flow effects remain.
+
+Change one removable brace, lining region or partition seal at a time. Record displaced volume and repeat on a withheld configuration after model fitting. Report residuals and unresolved mechanisms separately from A01–A09. These diagnostics introduce no new acceptance thresholds.
+
 ## Progression and correlation
 
 - Verify polarity, impedance and transfer functions at low level. Check protection on dummy loads before increasing drive. Use remote monitoring for high-level runs. Abort on clipping, unexpected noise, invalid sensors or any component limit.

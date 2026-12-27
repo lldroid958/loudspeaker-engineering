@@ -16,6 +16,8 @@ A 121 dB broadband peak gives no 33 Hz output guarantee. Retain separate third-o
 
 ## Proposed acceptance thresholds
 
+Compare finalists for low harmonic and multitone distortion, minimal multitone compression, wide usable dynamic range and rapid burst decay. Use the [measurement backlog](07-roadmap.md) to track these trade-offs across frequency and drive level. Keep new metrics exploratory until their protocols and limits are reviewed.
+
 Use the [test protocol](05-verification-plan.md). These are engineering proposals for the first prototype. All evidence is pending.
 
 | ID | Quantity | Proposed criterion |

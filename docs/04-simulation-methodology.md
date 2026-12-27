@@ -10,6 +10,10 @@
 6. Reject hard limit violations before ranking. Retain a Pareto set over coverage error, bass headroom, size, latency and cost. Repeat with measured tolerance distributions and preserve correlations. Report yield and worst cases on a held-out sample set. Label assumed perturbations as sensitivity studies.
 7. Escalate finalists to structural FEM for panel modes and forced response. Compare with accelerometer data. Use CFD only if vent measurements leave an unresolved issue. Fit thermal and nonlinear parameters on separate data from validation.
 
+## M3 enclosure runs
+
+Run the [line fixtures and fold checks](08-transmission-line-design.md) locally before sweeping. Include the geometry revision, ordered sections, junctions, damping data, termination model and channel timing in the manifest inputs and cache key. Store complex electrical impedance, cone velocities, mouth flow and separate and summed pressures on the declared grid. Reject unit conflicts, nonfinite values, incomplete grids and unconverged results before scoring. Keep large arrays outside Git with checksums in the manifest.
+
 ## Reproducibility contract
 
 Every run writes a JSON manifest with run ID, UTC time, Git SHA and dirty patch hash, input hashes, source IDs, seed, environment lock or container digest, solver and precision, CPU/GPU, mesh and grid definitions, boundary conditions, units, convergence history, warnings, runtime, peak memory and output checksums. Preserve raw results separately from plots. Cache keys include every physics input, solver version and numerical setting. Failed runs cannot supply cached results.

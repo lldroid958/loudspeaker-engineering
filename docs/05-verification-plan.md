@@ -18,6 +18,12 @@ Calibrate the microphone and input chain before and after the session. Reference
 | A08 | Measure synchronized digital stimulus to DAC impulse delay with calibrated capture delay removed. Repeat 20 cold starts and score the maximum. Include processing buffers and converter filters. Report network delay separately. |
 | A09 | Measure 60 s A-weighted equivalent level at reference gain (+4 dBu for 98 dB SPL at 1 m at 1 kHz), input terminated and auto-mute disabled. Require combined room and instrument floor ≥10 dB below the limit or report an upper bound. |
 
+## Transmission line correlation
+
+For a [folded line](08-transmission-line-design.md), capture terminal impedance and phase-referenced near-field sweeps at each cone and the mouth, first per channel and then together. Preserve the inactive channel's electrical termination from the model. Compare predicted resonance frequencies, mouth output and cancellation dips with measurements before changing EQ. Record lining placement and check for leaks. Change one removable lining or fold detail for a held-out comparison under the correlation rules below.
+
+Use the full system for A01 and A02. Check mouth noise and compression separately at the bass study frequencies. Keep these diagnostics distinct from A05 and A06 within their specified bands and from the broadband A07 test.
+
 ## Progression and correlation
 
 - Verify polarity, impedance and transfer functions at low level. Check protection on dummy loads before increasing drive. Use remote monitoring for high-level runs. Abort on clipping, unexpected noise, invalid sensors or any component limit.

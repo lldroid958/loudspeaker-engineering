@@ -19,6 +19,8 @@ Apply input trim, optional placement EQ, compensation, band splitting, per-drive
 
 Start with replaceable front panels. Include cutouts, chassis clearance, bracing, electronics and port volume in the gross dimensions. Verify that calculated internal volume fits the CAD assembly.
 
+For the [transmission line candidate](08-transmission-line-design.md), couple both woofer backs to the internal path at their actual positions. Treat the mouth as a dependent acoustic source. Pass its location, orientation and complex volume flow for each driven channel to the exterior model. Carry the other loading options through the same size and output comparison.
+
 ## Protection and instrumentation
 
 Derive voltage, current, displacement and thermal limits from characterised hardware. Reserve peak headroom after EQ. Apply a subsonic high-pass suited to each alignment. Test limiter attack, recovery and audible gain changes on recorded signals before high-level playback. Inhibit high-power tests when any limit is unknown. Treat current sensing and nonlinear compensation as later experiments.

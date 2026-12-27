@@ -25,7 +25,7 @@ Use the [test protocol](05-verification-plan.md). These are engineering proposal
 | A01 | Band edges | Lower edge ≤33 Hz, upper ≥25 kHz. Stretch LF goal ≤30 Hz. |
 | A02 | On-axis response | Within ±1 dB from 100 Hz to 16 kHz |
 | A03 | Pair matching | Absolute left/right difference ≤0.5 dB from 100 Hz to 16 kHz |
-| A04 | Coverage | Across ±60° horizontal and ±20° vertical, adjacent third-octave change in normalized level ≤3 dB from 500 Hz to 10 kHz. Report beamwidth separately. |
+| A04 | Coverage and directivity | Across ±60° horizontal and ±20° vertical, adjacent third-octave change in normalized level ≤3 dB from 500 Hz to 10 kHz. Report beamwidth and require the [full CTA-2034-B spatial report](10-perceptual-transparency.md). |
 | A05 | THD at 96 dB SPL | <1% from 40 to below 100 Hz and <0.3% from 100 Hz to 10 kHz |
 | A06 | Compression | Absolute change <1 dB after gain normalization at 102 versus 86 dB from 100 Hz to 10 kHz |
 | A07 | Headroom | Target 109 dB continuous and 121 dB peak or greater under a matched PMC protocol |

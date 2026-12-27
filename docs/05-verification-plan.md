@@ -11,12 +11,14 @@ Calibrate the microphone and input chain before and after the session. Reference
 | A01 | Sweep 15 Hz to 32 kHz at 96 kHz sampling with a calibrated wideband chain. Set mean 500 Hz to 2 kHz level to 86 dB on a log grid. Find first outward -3 dB crossings from the passband. |
 | A02 | Use the A01 trace and reference. Record largest absolute deviation and its frequency. |
 | A03 | Swap units on the same stand at identical gain and input. Compare pointwise with no separate renormalization. |
-| A04 | Rotate in 5° steps in both principal planes. Subtract the on-axis response at each frequency. Compare consecutive third-octave band levels at each angle. Plot absolute levels, -6 dB width and nulls. Inspect full spherical data before reporting sound power. |
+| A04 | Follow [section 10](10-perceptual-transparency.md) for full 5° polar scans, coverage scoring and mandatory CTA-2034-B curves. Inspect full spherical data before reporting independently integrated sound power. |
 | A05 | Use stepped sines at 1/12 octave, setting the fundamental to 96 dB at each step. Capture at 192 kHz with a chain calibrated through 50 kHz. Divide root-sum-square pressure of harmonics 2–5 by fundamental. Report noise floor and each harmonic. |
 | A06 | Measure identical sweeps at fixed gains 16 dB apart, referenced to 86 and 102 dB at 1 kHz. Subtract 16 dB from the higher trace and compare pointwise. Log limiter action. |
 | A07 | Confirm source spectrum, crest factor, duration, RMS and peak detector, geometry and half-space conversion before comparison. Log temperatures, limiting and drift. Keep pending if test equivalence cannot be established. |
 | A08 | Measure synchronized digital stimulus to DAC impulse delay with calibrated capture delay removed. Repeat 20 cold starts and score the maximum. Include processing buffers and converter filters. Report network delay separately. |
 | A09 | Measure 60 s A-weighted equivalent level at reference gain (+4 dBu for 98 dB SPL at 1 m at 1 kHz), input terminated and auto-mute disabled. Require combined room and instrument floor ≥10 dB below the limit or report an upper bound. |
+
+Complete the temporal, spatial, integration and controlled stereo benchmarks in [Perceptual Transparency and Spatial Performance](10-perceptual-transparency.md).
 
 ## Transmission line correlation
 

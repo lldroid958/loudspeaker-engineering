@@ -29,6 +29,19 @@ for row in rows:
         errors.append(f"Invalid status for {row['id']}")
     if row["status"] != "pending" and not row["evidence"].strip():
         errors.append(f"Missing evidence for {row['id']}")
+section = root / "docs/10-perceptual-transparency.md"
+if not section.is_file():
+    errors.append(f"Missing {section.name}")
+else:
+    body = section.read_text(encoding="utf-8")
+    for group in ("Temporal", "Spatial", "Integration", "Perceptual"):
+        if len(re.findall(rf"^## {group}\b", body, re.M)) != 1:
+            errors.append(f"Missing or duplicated benchmark group: {group}")
+    outputs = re.findall(r"^\| ([^|]+?) \|", body, re.M)
+    for output in ("Direct sound", "Early reflections", "Sound power",
+                   "Directivity indices", "Predicted in-room response"):
+        if output not in outputs:
+            errors.append(f"Missing spatial report row: {output}")
 if errors:
     raise SystemExit("\n".join(errors))
-print("Local links and all nine requirement, protocol and register IDs checked.")
+print("Local links and all nine requirement, protocol and register IDs checked. Section 10 groups and spatial report rows checked.")

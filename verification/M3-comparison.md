@@ -389,3 +389,44 @@ The largest radiator demand occurs below tuning in every case. The following pea
 The run preserves raw traces in `runs/m3-low-frequency`. All 401 overlapping bins per pair and volume reproduced the earlier pressure, stroke and limited output. An independent displacement calculation balances the two moving systems against the common cavity stiffness and motor back EMF. Its largest normalized complex discrepancy was 1.69e-15. Reducing the centered derivative step from 0.01 to 0.001 Hz shifted the 10–30 Hz excursion extrema by at most 0.000046 Hz, below a 0.001 Hz gate chosen for the reported precision. The passive tuning reference and coupled matrix checks also passed.
 
 These isolated-tone limits omit nonlinear suspension behavior, thermal compression and amplifier current limits. M2 independent holdout and physical acceptance remain pending.
+
+## Larger and dual passive radiators at 33 Hz
+
+Run `python verification/m3_radiators.py` offline. The 24 sweeps use the same 10–120 Hz woofer pairs, 10 V RMS ceiling per driver, 4 mm one-way peak stroke per moving element and 25, 40 or 60 L net air. The [synthetic area and count study](../designs/reference-monitor-01/m3-radiators.json) keeps each passive piston's mass at 310 g, suspension compliance at 0.001 m/N and damping at 2 N s/m. No mass retuning was applied. The larger unit is a hypothetical area change. Its frame, depth and displacement are unknown. Maintaining net air requires separate gross volume and mounting checks, especially for dual units.
+
+For N identical passive pistons of area S in the same cavity, the common-motion equivalent has area NS, mass NM, resistance NR and compliance C/N. Each radiator moves by the total passive flow divided by NS and angular frequency in magnitude. The lossless blocked-cone tuning follows from the per-piston stiffness 1/C + Nρc²S²/V. An independent force-balance matrix solves a separate displacement for each woofer and each radiator. The compact-source approximation assumes coherent output without spacing or orientation effects.
+
+### Tuning and excursion
+
+Tuning is in Hz. All motion values are mm peak per piston. The two motion pairs give woofer / radiator at 33 Hz, first at 10 V and then at the allowed voltage. SPL is limited dB at 33 Hz, 1 m full space. The final column shows the largest sampled radiator demand at 10 V across 10–120 Hz, including over-limit predictions.
+
+| Pair | Air | PR count × cm² each | Tuning | 10 V motion | Allowed V | Limited motion | Limit | SPL | Band demand mm at Hz |
+|---|---:|---|---:|---:|---:|---:|---|---:|---|
+| 6.5 | 25 L | 1 × 250 | 19.24 | 3.20 / 1.54 | 10.00 | 3.20 / 1.54 | voltage | 85.81 | 27.30 at 14.25 |
+| 6.5 | 25 L | 1 × 400 | 28.64 | 1.51 / 3.07 | 10.00 | 1.51 / 3.07 | voltage | 87.74 | 15.06 at 19.75 |
+| 6.5 | 25 L | 2 × 250 | 25.66 | 2.21 / 1.77 | 10.00 | 2.21 / 1.77 | voltage | 87.05 | 12.75 at 18 |
+| 6.5 | 25 L | 2 × 400 | 39.48 | 3.32 / 3.91 | 10.00 | 3.32 / 3.91 | voltage | 89.82 | 6.02 at 25.5 |
+| 6.5 | 40 L | 1 × 250 | 16.19 | 4.46 / 1.16 | 8.98 | 4.00 / 1.05 | cone | 86.53 | 30.92 at 13.5 |
+| 6.5 | 40 L | 1 × 400 | 23.31 | 3.59 / 2.27 | 10.00 | 3.59 / 2.27 | voltage | 89.19 | 19.03 at 18.25 |
+| 6.5 | 40 L | 2 × 250 | 21.03 | 3.95 / 1.32 | 10.00 | 3.95 / 1.32 | voltage | 88.55 | 15.73 at 16.75 |
+| 6.5 | 40 L | 2 × 400 | 31.70 | 0.85 / 3.23 | 10.00 | 0.85 / 3.23 | voltage | 92.24 | 7.95 at 24.25 |
+| 6.5 | 60 L | 1 × 250 | 14.21 | 5.31 / 0.86 | 7.54 | 4.00 / 0.65 | cone | 85.92 | 32.91 at 12.75 |
+| 6.5 | 60 L | 1 × 400 | 19.73 | 4.90 / 1.61 | 8.17 | 4.00 / 1.32 | cone | 87.98 | 23.34 at 16.75 |
+| 6.5 | 60 L | 2 × 250 | 17.95 | 5.06 / 0.95 | 7.90 | 4.00 / 0.75 | cone | 87.18 | 18.67 at 15.5 |
+| 6.5 | 60 L | 2 × 400 | 26.40 | 3.72 / 2.18 | 10.00 | 3.72 / 2.18 | voltage | 92.36 | 10.51 at 22 |
+| 8 | 25 L | 1 × 250 | 19.24 | 2.28 / 1.61 | 10.00 | 2.28 / 1.61 | voltage | 86.21 | 29.15 at 13.25 |
+| 8 | 25 L | 1 × 400 | 28.64 | 1.00 / 3.00 | 10.00 | 1.00 / 3.00 | voltage | 87.53 | 16.29 at 17.5 |
+| 8 | 25 L | 2 × 250 | 25.66 | 1.52 / 1.78 | 10.00 | 1.52 / 1.78 | voltage | 87.08 | 13.72 at 16.25 |
+| 8 | 25 L | 2 × 400 | 39.48 | 1.98 / 3.42 | 10.00 | 1.98 / 3.42 | voltage | 88.67 | 6.64 at 22 |
+| 8 | 40 L | 1 × 250 | 16.19 | 3.37 / 1.29 | 10.00 | 3.37 / 1.29 | voltage | 88.36 | 32.45 at 12.75 |
+| 8 | 40 L | 1 × 400 | 23.31 | 2.61 / 2.42 | 10.00 | 2.61 / 2.42 | voltage | 89.74 | 19.57 at 16.75 |
+| 8 | 40 L | 2 × 250 | 21.03 | 2.92 / 1.43 | 10.00 | 2.92 / 1.43 | voltage | 89.24 | 16.24 at 15.5 |
+| 8 | 40 L | 2 × 400 | 31.70 | 0.55 / 3.08 | 10.00 | 0.55 / 3.08 | voltage | 91.84 | 8.16 at 21.75 |
+| 8 | 60 L | 1 × 250 | 14.21 | 4.16 / 0.99 | 9.62 | 4.00 / 0.95 | cone | 89.25 | 34.99 at 12.25 |
+| 8 | 60 L | 1 × 400 | 19.73 | 3.77 / 1.82 | 10.00 | 3.77 / 1.82 | voltage | 90.79 | 23.49 at 15.75 |
+| 8 | 60 L | 2 × 250 | 17.95 | 3.93 / 1.08 | 10.00 | 3.93 / 1.08 | voltage | 90.35 | 19.02 at 14.75 |
+| 8 | 60 L | 2 × 400 | 26.40 | 2.72 / 2.34 | 10.00 | 2.72 / 2.34 | voltage | 92.97 | 10.33 at 20.5 |
+
+At 33 Hz the woofer stroke limits five cases and voltage limits nineteen. The largest radiator demand at this frequency is 3.91 mm per unit for the 25 L dual 6.5 inch pair with two 400 cm² radiators. Across the band every case exceeds the 4 mm radiator stroke at some frequency under the unprotected 10 V drive. For two 400 cm² units the largest sampled demand ranges from 6.02 to 10.51 mm per unit. The first active constraint at that frequency can be the woofer.
+
+The passive-only bracket extends to 50 Hz to include the 39.48 Hz tuning. The existing tenfold root refinement gave a maximum tuning error of 4.09e-8 Hz. The independent individual-piston reference agreed within 2.35e-15 normalized complex error across all 441 bins per sweep. All six original single 250 cm² traces matched the prior study exactly. The manifest and raw complex data are under `runs/m3-radiators`. Nonlinear travel, mechanical matching, thermal limits, physical fit and M2 independent holdout remain unverified.

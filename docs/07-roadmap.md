@@ -51,7 +51,8 @@ Use linear responses for small-signal decay. Distortion and compression predicti
 
 ### Other gallery measurements
 
-- [ ] M4/M6 — Derive CTA-2034 spinorama curves from validated angular coverage. Retain horizontal and vertical SPL, polar plots, directivity contours and 3D radiation alongside A04.
+- [ ] M4/M6 — Predict the [section 10](10-perceptual-transparency.md) CTA-2034-B curves, temporal response and crossover lobing. Retain horizontal and vertical SPL, polar plots, directivity contours and 3D radiation alongside A04.
+- [ ] M9/M10 — Correlate temporal, spatial and integration predictions, complete the A04 spatial report and run controlled stereo trials on the final pair.
 - [ ] M2/M7 — Compare impedance magnitude and phase with measurements. Evaluate equivalent peak dissipation resistance (EPDR) at each applicable amplifier load and record the load configuration.
 - [ ] M6/M9 — Compare group delay and step response from time-referenced impulse responses. Preserve absolute delay and document any removed offset separately from A08 digital latency.
 

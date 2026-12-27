@@ -2,7 +2,7 @@ id,metric,status,evidence
 A01,band edges,pending,
 A02,on-axis response,pending,
 A03,pair matching,pending,
-A04,coverage,pending,
+A04,coverage and CTA-2034-B directivity,pending,
 A05,harmonic distortion,pending,
 A06,compression,pending,
 A07,headroom,pending,

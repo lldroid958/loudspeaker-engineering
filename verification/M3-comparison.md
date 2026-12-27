@@ -449,3 +449,39 @@ At 33 Hz each arrow runs from baseline to retuned. Motion is peak mm per piston 
 At 60 L the radiators demand 5.26 and 4.96 mm respectively at 10 V and 33 Hz, requiring the stated voltage reductions. All six retuned systems exceed both travel limits somewhere in the band at full drive. Pointwise limiting gives a sine envelope. Broadband protection remains unresolved.
 
 All six control traces reproduced the previous dual 400 cm² rows exactly. Refining bisection from 1e-6 to 1e-7 Hz gave maximum final tuning error below 3.73e-8 Hz across all twelve sweeps. The independent four-piston force balance agreed within 1.40e-15 normalized complex error across 441 bins per sweep. See `runs/m3-retune` for local manifests and raw complex results. Tuning alone establishes neither the A01 band edge nor A07 headroom. Hardware acceptance and the independent M2 holdout remain pending.
+
+## Fixed-drive high-pass and travel sweep
+
+Run `python verification/m3_protection.py` offline. The study crosses the six pairs and net volumes above with 11 blocked-cone tunings (28–38 Hz in 1 Hz steps), four analog fourth-order Butterworth high-pass corners and three assumed radiator travel ratings. The corners span the observed region of excessive travel below tuning. Ratings of 4, 6 and 8 mm per radiator test the previous limit and two hypothetical increases without changing suspension or damping. Woofer limits remain 10 V RMS and 4 mm peak per driver. The input is a 10 V RMS equivalent sine before filtering. Both channels share the same filter. No gain compensation or per-frequency attenuation beyond that filter is allowed.
+
+Reject any case exceeding travel anywhere on the refined 10–120 Hz grid. Filter magnitude never exceeds unity. Output is the protected 33 Hz SPL at 1 m full space for passing cases only. Ranges below include all three ratings. A dash means no passing case.
+
+| Woofer pair | Net L | Pass / 132 | Woofer only failed | Radiator only failed | Both failed | 33 Hz dB |
+|---|---:|---:|---:|---:|---:|---|
+| 6.5 in | 25 | 48 | 59 | 0 | 25 | 85.19–87.60 |
+| 6.5 in | 40 | 0 | 83 | 0 | 49 | — |
+| 6.5 in | 60 | 0 | 57 | 0 | 75 | — |
+| 8 in | 25 | 78 | 38 | 0 | 16 | 85.02–87.63 |
+| 8 in | 40 | 58 | 35 | 5 | 34 | 88.46–91.41 |
+| 8 in | 60 | 39 | 29 | 12 | 52 | 91.04–94.19 |
+
+Passing tuning intervals in Hz are inclusive. Each row lists the complete set at that corner. Omitted combinations all failed, including every 20 Hz filter.
+
+| Pair | Net L | Corner Hz | 4 mm | 6 mm | 8 mm |
+|---|---:|---:|---|---|---|
+| 6.5 in | 25 | 28 | 28–32 | 28–32 | 28–32 |
+| 6.5 in | 25 | 32 | 28–38 | 28–38 | 28–38 |
+| 8 in | 25 | 24 | 28–31 | 28–31 | 28–31 |
+| 8 in | 25 | 28 | 28–38 | 28–38 | 28–38 |
+| 8 in | 25 | 32 | 28–38 | 28–38 | 28–38 |
+| 8 in | 40 | 24 | — | 28 | 28 |
+| 8 in | 40 | 28 | 28–32 | 28–36 | 28–36 |
+| 8 in | 40 | 32 | 28–38 | 28–38 | 28–38 |
+| 8 in | 60 | 28 | — | 28–33 | 28–33 |
+| 8 in | 60 | 32 | 28–32 | 28–38 | 28–38 |
+
+223 of 792 pass, representing 80 distinct pair, volume, tuning and filter combinations. Of these, 63 pass at 4 mm and all 80 pass at 6 and 8 mm. The lowest peak woofer demands for dual 6.5 inch units in 40 and 60 L are 4.082 mm at 60.625 Hz and 4.455 mm at 55.3125 Hz respectively. Of the 223 passing cases, 71 require moving masses below 310 g per radiator.
+
+The 66 acoustic solutions share complex filter factors across travel ratings. Raw data retain the 0.25 Hz complex traces and filter responses relative to simultaneous filter inputs at time zero. Each refined response was checked against independent four-piston force balance at 7041 frequencies (maximum normalized complex error below 2.50e-15). Tenfold bisection refinement gave final tuning error below 3.82e-8 Hz. Filter gain was checked against the Butterworth magnitude law and complex phase against a pole-product fixture. Halving grid spacing from 1/32 to 1/64 Hz changed peak motion by at most 0.000070 mm with zero classification changes. The 0.001 mm numerical convergence gate resolves travel to a micrometre. The nearest sampled decision margin was 0.00203 mm.
+
+See `runs/m3-protection/<run-id>` for the manifest, raw results and derived all.csv and feasible.csv. Feasibility covers only the stated linear sine constraints. Physical tolerance, fit, achievable mass and stroke, transient protection, thermal limits and distortion remain unknown. This study does not establish A01, A07 or independent M2 acceptance.

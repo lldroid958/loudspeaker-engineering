@@ -80,8 +80,12 @@ def variants(config):
 def solve(config, history):
     if config != fixture():
         raise ValueError("Incomplete or changed radiator study")
+    return solve_variants(config, history, variants(config))
+
+
+def solve_variants(config, history, scenarios):
     cases = {}
-    for name, base, area, count in variants(config):
+    for name, base, area, count in scenarios:
         cfg = equivalent(base, area, count)
         driver = model.validate(cfg)["si"]
         if driver["Xmax"] != config["radiators"]["stroke_mm_per_radiator"]/1000:
@@ -105,7 +109,11 @@ def solve(config, history):
 
 
 def validate_result(config, result):
-    expected = {key: equivalent(base, area, count) for key, base, area, count in variants(config)}
+    validate_variants(config, result, variants(config))
+
+
+def validate_variants(config, result, scenarios):
+    expected = {key: equivalent(base, area, count) for key, base, area, count in scenarios}
     tuning.validate_result(dict(config, cases=expected), result)
     for key, cfg in expected.items():
         if result["cases"][key]["equivalent"] != cfg:

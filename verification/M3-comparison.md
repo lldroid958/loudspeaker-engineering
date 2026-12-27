@@ -430,3 +430,22 @@ Tuning is in Hz. All motion values are mm peak per piston. The two motion pairs 
 At 33 Hz the woofer stroke limits five cases and voltage limits nineteen. The largest radiator demand at this frequency is 3.91 mm per unit for the 25 L dual 6.5 inch pair with two 400 cm² radiators. Across the band every case exceeds the 4 mm radiator stroke at some frequency under the unprotected 10 V drive. For two 400 cm² units the largest sampled demand ranges from 6.02 to 10.51 mm per unit. The first active constraint at that frequency can be the woofer.
 
 The passive-only bracket extends to 50 Hz to include the 39.48 Hz tuning. The existing tenfold root refinement gave a maximum tuning error of 4.09e-8 Hz. The independent individual-piston reference agreed within 2.35e-15 normalized complex error across all 441 bins per sweep. All six original single 250 cm² traces matched the prior study exactly. The manifest and raw complex data are under `runs/m3-radiators`. Nonlinear travel, mechanical matching, thermal limits, physical fit and M2 independent holdout remain unverified.
+
+## Dual 400 cm² radiators retuned to 33 Hz
+
+Run `python verification/m3_retune.py` offline. The target list in `designs/reference-monitor-01/m3-retune.json` drives six sweeps per target plus six shared 310 g controls. For two identical pistons of area S each, the total moving mass per radiator is (1/C + 2ρc²S²/V)/(2πf)² for lossless tuning with the woofer cones blocked. This gives 443.59, 285.97 and 198.40 g each at 25, 40 and 60 L net. Only 25 L permits tuning by adding mass to a fixed 310 g unit. Availability of lighter assemblies and cabinet fit are unknown. Suspension compliance and loss remain 0.001 m/N and 2 N·s/m per radiator. All parameters are synthetic and exact for calculation. Physical uncertainty is unknown.
+
+At 33 Hz each arrow runs from baseline to retuned. Motion is peak mm per piston at the permitted drive, SPL is dB re 20 µPa at 1 m full space. Each woofer has a 10 V RMS ceiling and all pistons have 4 mm peak travel. All controls reach the voltage ceiling. The last column shows retuned radiator demand at 10 V across 10–120 Hz, sampled every 0.25 Hz.
+
+| Woofer pair | Net L | Tuning Hz | Woofer mm | Radiator mm | Retuned V | Limited SPL | Δ dB | Band max mm at Hz |
+|---|---:|---|---|---|---:|---|---:|---|
+| 6.5 in | 25 | 39.48 → 33 | 3.32 → 0.15 | 3.91 → 2.39 | 10 | 89.82 → 88.87 | −0.96 | 7.24 at 21.75 |
+| 6.5 in | 40 | 31.70 → 33 | 0.85 → 0.36 | 3.23 → 3.72 | 10 | 92.24 → 92.70 | +0.46 | 7.61 at 25 |
+| 6.5 in | 60 | 26.40 → 33 | 3.72 → 0.59 | 2.18 → 4.00 | 7.60 | 92.36 → 93.35 | +0.99 | 8.31 at 27.75 |
+| 8 in | 25 | 39.48 → 33 | 1.98 → 0.09 | 3.42 → 2.22 | 10 | 88.67 → 88.22 | −0.45 | 7.91 at 19 |
+| 8 in | 40 | 31.70 → 33 | 0.55 → 0.23 | 3.08 → 3.47 | 10 | 91.84 → 92.10 | +0.26 | 7.82 at 22.5 |
+| 8 in | 60 | 26.40 → 33 | 2.72 → 0.40 | 2.34 → 4.00 | 8.07 | 92.97 → 93.35 | +0.38 | 8.17 at 25.75 |
+
+At 60 L the radiators demand 5.26 and 4.96 mm respectively at 10 V and 33 Hz, requiring the stated voltage reductions. All six retuned systems exceed both travel limits somewhere in the band at full drive. Pointwise limiting gives a sine envelope. Broadband protection remains unresolved.
+
+All six control traces reproduced the previous dual 400 cm² rows exactly. Refining bisection from 1e-6 to 1e-7 Hz gave maximum final tuning error below 3.73e-8 Hz across all twelve sweeps. The independent four-piston force balance agreed within 1.40e-15 normalized complex error across 441 bins per sweep. See `runs/m3-retune` for local manifests and raw complex results. Tuning alone establishes neither the A01 band edge nor A07 headroom. Hardware acceptance and the independent M2 holdout remain pending.

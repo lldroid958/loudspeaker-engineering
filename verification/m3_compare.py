@@ -37,10 +37,12 @@ def dependencies():
 
 
 def metadata(config):
+    band = config.get("driver", {}).get("valid_hz")
+    low = 10 if band == [10, 120] else 20
     return dict(source_ids=["docs/03-acoustic-theory.md", "verification/m3_compare.py:fixture",
                             "designs/reference-monitor-01/README.md: exploratory air volumes"],
                 uncertainty="exact synthetic inputs, physical uncertainty unknown",
-                validity="20–120 Hz, linear plane waves and compact monopoles",
+                validity=f"{low}–120 Hz, linear plane waves and compact monopoles",
                 solver="coupled pair, lumped loads and midpoint duct cascade",
                 boundary="rigid walls, ideal open ends, no radiation feedback",
                 reference=REFERENCE, units="SI, complex RMS [real, imaginary], peak m, dB re 20 µPa",
@@ -51,6 +53,8 @@ def validate(config):
     expected = fixture()
     if config.keys() != expected.keys():
         raise ValueError("Missing or unexpected SI inputs")
+    if config["driver"]["valid_hz"] == [10, 120]:
+        expected["grid_hz"] = [i / 4 for i in range(40, 481)]
     for key, value in config.items():
         if key == "sections" and value == [256, 512, 1024, 2048]:
             continue
@@ -78,7 +82,7 @@ def validate(config):
             m1.positive(m2.number(value))
     driver = config["driver"]
     imported = m2.import_driver(driver)
-    if (driver["kind"] != "synthetic" or driver["valid_hz"] != [20, 120]
+    if (driver["kind"] != "synthetic" or driver["valid_hz"] not in ([10, 120], [20, 120])
             or imported["warnings"] or any(imported["si"][k] is None
                                           for k in (*m2.REQUIRED, "Sd", "Xmax", "drive"))):
         raise ValueError("Incomplete or inconsistent synthetic driver")

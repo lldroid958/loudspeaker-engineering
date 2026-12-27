@@ -353,3 +353,39 @@ With the active cones stationary, a displacement x compresses the box by Sx. The
 Both pair sizes share the same passive subsystem. Every tuning frequency lies below the synthetic drivers' 20–120 Hz validity range. The last two columns show sampled extrema at 10 V on the coupled 0.25 Hz grid before stroke limiting. Endpoints indicate a band boundary. The raw rows include stroke-limited predictions. Verifying coupled behavior at tuning requires driver inputs valid below 20 Hz.
 
 Tightening the root tolerance from 1e-6 to 1e-7 Hz gave maximum errors of 4.16e-8 Hz for lossless tuning and 3.46e-8 Hz for the damped gain peak. The coupled response uses the existing independent matrix check. These results address the M3 passive tuning reference. Independent M2 holdout data and hardware correlation remain pending.
+
+## Coupled passive radiator from 10 to 120 Hz
+
+Run `python verification/m3_low_frequency.py` offline. Revision 2 synthetic drivers use the same M3 motor, mass, compliance, damping and area as the original pairs. The extension assumes constant lumped parameters through 10 Hz. This assumption applies only to the synthetic fixtures. The 0.25 Hz grid contains 441 frequencies per case. The run also evaluates the damped system directly at each tuning frequency and at refined excursion extrema. Complex pressures use the common 1 m full-space reference.
+
+### At the lossless tuning frequency
+
+The passive subsystem sets tuning. Damped radiator flow gain peaks at 19.224, 16.169 and 14.190 Hz for 25, 40 and 60 L. The coupled cone minimum is a separate feature. Motion columns below show one-way peak demand per cone and for the single radiator at 10 V RMS per driver. The permitted drive scales both motions to keep each at or below 4 mm. The 10 V output is an over-limit linear prediction in all six rows.
+
+| Pair | Air | Tuning Hz | Cone minimum Hz | Cone mm | Radiator mm | Allowed V RMS | SPL at 10 V | Limited SPL |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 6.5 inch | 25 L | 19.238 | 19.280 | 0.428 | 7.507 | 5.329 | 79.35 | 73.88 |
+| 6.5 inch | 40 L | 16.185 | 16.259 | 0.891 | 11.593 | 3.450 | 80.14 | 70.90 |
+| 6.5 inch | 60 L | 14.208 | 14.327 | 1.647 | 16.283 | 2.457 | 80.85 | 68.66 |
+| 8 inch | 25 L | 19.238 | 19.273 | 0.272 | 6.993 | 5.720 | 78.73 | 73.88 |
+| 8 inch | 40 L | 16.185 | 16.244 | 0.570 | 10.887 | 3.674 | 79.59 | 70.90 |
+| 8 inch | 60 L | 14.208 | 14.302 | 1.073 | 15.549 | 2.573 | 80.45 | 68.66 |
+
+All SPL values are dB re 20 µPa. The radiator reaches its stroke limit first at tuning. At a given volume the radiator and cavity fix the complex ratio between injected and radiated flow. Equal radiator stroke therefore produces equal limited output at tuning for both pairs, with different voltage requirements.
+
+### Below tuning and across the band
+
+The largest radiator demand occurs below tuning in every case. The following peak frequencies come from the coupled 10 V solution. The voltage column applies at that peak. Output at 10 and 33 Hz uses the voltage and stroke ceilings at each respective frequency.
+
+| Pair | Air | Radiator peak Hz | Peak demand mm | Allowed V RMS | Limited 10 Hz dB | Limited 33 Hz dB |
+|---|---:|---:|---:|---:|---:|---:|
+| 6.5 inch | 25 L | 14.280 | 27.305 | 1.465 | 39.73 | 85.81 |
+| 6.5 inch | 40 L | 13.433 | 30.964 | 1.292 | 43.81 | 86.53 |
+| 6.5 inch | 60 L | 12.632 | 33.168 | 1.206 | 47.33 | 85.92 |
+| 8 inch | 25 L | 13.223 | 29.149 | 1.372 | 39.73 | 86.21 |
+| 8 inch | 40 L | 12.708 | 32.463 | 1.232 | 43.81 | 88.36 |
+| 8 inch | 60 L | 12.157 | 35.114 | 1.139 | 47.33 | 89.25 |
+
+The run preserves raw traces in `runs/m3-low-frequency`. All 401 overlapping bins per pair and volume reproduced the earlier pressure, stroke and limited output. An independent displacement calculation balances the two moving systems against the common cavity stiffness and motor back EMF. Its largest normalized complex discrepancy was 1.69e-15. Reducing the centered derivative step from 0.01 to 0.001 Hz shifted the 10–30 Hz excursion extrema by at most 0.000046 Hz, below a 0.001 Hz gate chosen for the reported precision. The passive tuning reference and coupled matrix checks also passed.
+
+These isolated-tone limits omit nonlinear suspension behavior, thermal compression and amplifier current limits. M2 independent holdout and physical acceptance remain pending.

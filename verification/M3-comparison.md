@@ -485,3 +485,31 @@ Passing tuning intervals in Hz are inclusive. Each row lists the complete set at
 The 66 acoustic solutions share complex filter factors across travel ratings. Raw data retain the 0.25 Hz complex traces and filter responses relative to simultaneous filter inputs at time zero. Each refined response was checked against independent four-piston force balance at 7041 frequencies (maximum normalized complex error below 2.50e-15). Tenfold bisection refinement gave final tuning error below 3.82e-8 Hz. Filter gain was checked against the Butterworth magnitude law and complex phase against a pole-product fixture. Halving grid spacing from 1/32 to 1/64 Hz changed peak motion by at most 0.000070 mm with zero classification changes. The 0.001 mm numerical convergence gate resolves travel to a micrometre. The nearest sampled decision margin was 0.00203 mm.
 
 See `runs/m3-protection/<run-id>` for the manifest, raw results and derived all.csv and feasible.csv. Feasibility covers only the stated linear sine constraints. Physical tolerance, fit, achievable mass and stroke, transient protection, thermal limits and distortion remain unknown. This study does not establish A01, A07 or independent M2 acceptance.
+
+## Packaging, tolerances and protected response of the 80 survivors
+
+Run `python verification/m3_survivors.py` offline. The solver regenerates the preceding sweep and collapses duplicate travel ratings. Each alignment keeps its tuning mass, filter, net volume and 10 V RMS input. Each woofer retains its 4 mm stroke limit. The minimum radiator rating listed is the smallest of 4, 6 or 8 mm that accommodates the full trial set.
+
+The previous 205 mm frame cannot contain a 400 cm² piston (226 mm equivalent diameter). The synthetic rear layout assumes two stacked 260 mm frames, 235 mm openings, 80 mm internal depth and 1 L displacement each, including any tuning mass. Front woofers are stacked on the opposite face. Keep 20 mm edges, gap and rear clearance, 18 mm walls, 1 L structure and no electronics allocation. Internal width and height are 300 and 580 mm. Depth follows from net air plus all displacements, reserving inward radiator travel in the clearance check. The 25 L cases lack 25.0 mm (6.5 inch) or 39.3 mm (8 inch). These conflicts apply to this layout only. At 40 and 60 L the dual 8 inch outer envelopes are 336 × 616 × 296.9 and 336 × 616 × 411.9 mm respectively. This envelope check assumes compact coherent sources and does not simulate cabinet diffraction, detailed hardware, bracing placement or desk fit.
+
+Use nominal values, all 16 joint ±5% corners of woofer and radiator moving mass and compliance, then separate ±5% changes of Re, Bl, woofer mechanical damping and radiator mechanical damping. Both units of each pair vary together. These 25 trials per alignment sample sensitivity with unknown physical distributions. They do not bound arbitrary mismatches or establish production yield.
+
+Of 80 alignments, 39 failed clearance alone, 3 failed clearance and woofer travel, and 4 failed woofer travel alone. The 34 conditional passes below use dual 8 inch woofers and two 400 cm² radiators. Tuning intervals include each integer Hz.
+
+| Net L | High-pass Hz | Tuning at minimum 4 mm | Tuning requiring 6 mm | Count |
+|---|---:|---|---|---:|
+| 40 | 28 | 28–31 | 32–34 | 7 |
+| 40 | 32 | 28–38 | — | 11 |
+| 60 | 28 | — | 28–32 | 5 |
+| 60 | 32 | 28–31 | 32–38 | 11 |
+
+The following ranges cover all 25 trials for each passing alignment. Level is full-space at 1 m. Delay includes filter, acoustic response and propagation from the common input reference. Flatness is unsmoothed peak-to-peak level variation over 33–100 Hz, including low-end rolloff.
+
+| Net L | Nominal 33 Hz dB | All trials 33 Hz dB | 33 Hz delay ms | 33–100 Hz variation dB |
+|---|---|---|---|---|
+| 40 | 88.46–91.23 | 88.07–91.66 | 25.52–38.14 | 9.61–13.08 |
+| 60 | 91.04–93.93 | 90.58–94.34 | 27.38–44.02 | 6.36–10.18 |
+
+All 34 still show substantial response variation. No LF flatness or acoustic group-delay pass threshold is defined. A01 and A02 require the 500 Hz–2 kHz reference outside this model, and A08 concerns digital latency. Only fit and protected travel determine conditional status. Equalization could consume travel margin and would need another check. Hardware acceptance and independent M2 holdout remain pending.
+
+Each nominal result reproduced the parent stroke and 33 Hz level within 1e-9 in mm and dB. Across 2,000 trials, independent mechanical agreement was within 2.0e-15 normalized complex error. Refining 1/32 to 1/64 Hz spacing left classifications unchanged. Maximum changes were 0.000033 mm, 0.00000038 dB and 0.000073 ms. Numerical gates of 0.001 mm, dB and ms resolve changes below the displayed precision. A pure delay fixture checks the phase derivative. The history max_errors order is complex error, mm, dB, ms. Local `runs/m3-survivors` stores manifests, CSV summaries and raw data. Decode each base64 trace as little-endian complex128 in field order (pressure, woofer velocity, total radiator flow), each with 441 bins from 10 to 120 Hz. CSV min and upper columns span all trials.

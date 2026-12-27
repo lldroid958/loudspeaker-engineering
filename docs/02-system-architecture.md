@@ -21,6 +21,10 @@ Start with replaceable front panels. Include cutouts, chassis clearance, bracing
 
 For the [transmission line candidate](08-transmission-line-design.md), couple both woofer backs to the internal path at their actual positions. Treat the mouth as a dependent acoustic source. Pass its location, orientation and complex volume flow for each driven channel to the exterior model. Carry the other loading options through the same size and output comparison.
 
+## Internal enclosure
+
+Use one parametric assembly for the [enclosure study](09-enclosure-design.md), exterior radiation and fabrication checks. Identify each air space, driver face, partition, seal, brace, lining region, opening and mounting interface. Track which surfaces connect the air spaces mechanically or acoustically. Recompute net volumes and clearances whenever a part changes. Include pressure loading on the diaphragms and motion of the shell in the system response.
+
 ## Protection and instrumentation
 
 Derive voltage, current, displacement and thermal limits from characterised hardware. Reserve peak headroom after EQ. Apply a subsonic high-pass suited to each alignment. Test limiter attack, recovery and audible gain changes on recorded signals before high-level playback. Inhibit high-power tests when any limit is unknown. Treat current sensing and nonlinear compensation as later experiments.

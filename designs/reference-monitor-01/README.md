@@ -23,4 +23,15 @@ Apply these scenarios to all four loading types. The initial 25, 40 and 60 L poi
 
 Follow the [folded line study](../../docs/08-transmission-line-design.md) for line candidates. Plot predicted displacement- and amplifier-limited SPL at 33, 40, 63 and 100 Hz against external litres. Report incremental dB per added litre between adjacent feasible designs on the best-output curve at each frequency. Identify changes in drivers or loading so their gains are distinguishable from a size-only comparison. For A01 retain the 33 Hz lower-edge criterion and report 30 Hz as a stretch goal. Recheck front-face changes against A04 in M4.
 
+## M3E–M3J · Internal layout comparisons
+
+For each shortlisted loading and size scenario, keep a rectangular, parallel-wall baseline. Compare one change at a time at matched net air volume and drive before combining changes in the [enclosure study](../../docs/09-enclosure-design.md). Repeat at matched acoustic output within common limits. Record changes in external size and reject layouts that exceed the scenario. If a matched control cannot fit, report the confounding volume change.
+
+- Compare aspect ratios, angled walls, driver positions and, for lines, fold routing and taper. Check the bass and midrange cavities through their crossover regions.
+- Compare braced sheet and damped laminate shells. Vary brace topology and cutouts alongside absorption placement in each chamber.
+- Compare one shared bass space with two isolated spaces at equal total net bass volume. For independent lines include both paths and outlets. Preserve an isolated midrange and vary its chamber volume, shape and treatment where accessible. Document any fixed manufacturer back chamber.
+- Compare port and line outlet locations, clearances and flare profiles where applicable. Check passive radiator clearance and motion separately. Keep electronics external for the baseline and assess isolation and displacement if moved inside.
+
+Replot the M3D curves after coupling. Carry the smallest viable and highest predicted headroom candidates through M4, retaining alternatives if uncertainty prevents selection. Include dimensioned sections, assembly sequence, material quantities, mass, pair cost in SGD and prototype test points.
+
 No layout, transducer, loading type or volume has been selected.
